@@ -2,10 +2,10 @@
     "rates": {
         "USD_BCV": 928.55,
         "EUR_BCV": 1016.3,
-        "USDT_BINANCE": 1083.73
+        "USDT_BINANCE": 1077.14
     },
     "metadata": {
         "bcv_date": "BCV: 30-11-2026",
-        "last_updated": "2026-11-30T00:01:10-04:00"
+        "last_updated": "2026-11-30T00:10:12-04:00"
     }
 }
