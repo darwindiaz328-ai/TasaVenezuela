@@ -28,9 +28,9 @@ def cargar_credenciales():
         return json.load(f)
 
 
-def verificar_pin_firestore(project_id, api_key, pin):
+def verificar_pin_firestore(project_id, pin):
     key_hash = hashlib.sha256(("tasavzla-admin-v1:" + pin).encode("utf-8")).hexdigest()
-    url = f"https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/admin_keys/{key_hash}?key={api_key}"
+    url = f"https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/admin_keys/{key_hash}"
     try:
         with urllib.request.urlopen(url, timeout=15) as r:
             doc = json.loads(r.read().decode("utf-8"))
@@ -51,13 +51,13 @@ def extraer_valor_campo(field_obj):
     return None
 
 
-def listar_dispositivos(project_id, api_key):
+def listar_dispositivos(project_id):
     dispositivos = []
     page_token = ""
     base_url = f"https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/devices"
 
     while True:
-        url = f"{base_url}?pageSize=300&key={api_key}" + (f"&pageToken={page_token}" if page_token else "")
+        url = f"{base_url}?pageSize=300" + (f"&pageToken={page_token}" if page_token else "")
         with urllib.request.urlopen(url, timeout=25) as r:
             data = json.loads(r.read().decode("utf-8"))
 
@@ -100,8 +100,8 @@ def fmt_vet(ts_str):
 
 def main():
     creds = cargar_credenciales()
-    verificar_pin_firestore(creds["projectId"], creds["apiKey"], creds["pin"])
-    dispositivos = listar_dispositivos(creds["projectId"], creds["apiKey"])
+    verificar_pin_firestore(creds["projectId"], creds["pin"])
+    dispositivos = listar_dispositivos(creds["projectId"])
 
     ahora = datetime.now(timezone.utc)
     instalados = [d for d in dispositivos if d["isInstalled"]]

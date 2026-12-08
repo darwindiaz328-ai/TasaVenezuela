@@ -2078,9 +2078,8 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
    =================================================== */
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
-  apiKey: "AIzaSyDO5SQ6BlFJSlpMGa3Yk5D-hErsyUevuTw",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v39"
+  appVersion: "v40"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -2245,7 +2244,7 @@ async function sincronizarDispositivoEnFirestore(forzar = false) {
       return;
     }
 
-    const endpoint = `https://firestore.googleapis.com/v1/projects/${FB_DEVICE_CONFIG.projectId}/databases/(default)/documents/devices/${deviceId}?key=${FB_DEVICE_CONFIG.apiKey}`;
+    const endpoint = `https://firestore.googleapis.com/v1/projects/${FB_DEVICE_CONFIG.projectId}/databases/(default)/documents/devices/${deviceId}`;
     const payload = {
       fields: {
         deviceId: { stringValue: deviceId },
@@ -2316,7 +2315,7 @@ function configurarPanelPrivadoDispositivos() {
 
   async function verificarKeyHashEnFirestore(keyHash) {
     if (!/^[0-9a-f]{64}$/.test(keyHash)) return false;
-    const url = `https://firestore.googleapis.com/v1/projects/${FB_DEVICE_CONFIG.projectId}/databases/(default)/documents/admin_keys/${keyHash}?key=${FB_DEVICE_CONFIG.apiKey}`;
+    const url = `https://firestore.googleapis.com/v1/projects/${FB_DEVICE_CONFIG.projectId}/databases/(default)/documents/admin_keys/${keyHash}`;
     const res = await fetch(url);
     if (!res.ok) return false;
     const doc = await res.json();
@@ -2396,7 +2395,7 @@ function configurarPanelPrivadoDispositivos() {
     const baseUrl = `https://firestore.googleapis.com/v1/projects/${FB_DEVICE_CONFIG.projectId}/databases/(default)/documents/devices`;
 
     while (true) {
-      const url = `${baseUrl}?pageSize=300&key=${FB_DEVICE_CONFIG.apiKey}` + (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "");
+      const url = `${baseUrl}?pageSize=300` + (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "");
       const res = await fetch(url);
       if (!res.ok) throw new Error("Error leyendo Firestore");
       const data = await res.json();

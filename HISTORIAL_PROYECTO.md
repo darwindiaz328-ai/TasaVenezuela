@@ -1151,3 +1151,23 @@ El usuario solicitó saber cuántos dispositivos tienen instalada la aplicación
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(analytics): conteo unico de dispositivos instalados en Firebase con panel oculto v39`.
+
+
+---
+
+## 49. Eliminación de `apiKey` Pública en `app.js` y Restricción de Seguridad en Google Cloud / GitHub (`v40`) (08/12/2026)
+
+### Requerimiento del Usuario
+Al recibir una alerta preventiva de GitHub Secret Scanning por la `apiKey` Web pública de Firebase en `app.js`, el usuario solicitó eliminar esa clave del código fuente y limpiar la alerta de seguridad:
+> *"llego un msj a mi correo de que se trata"* → *"ok procede"*
+
+### Solución Implementada
+1. **Conexión directa a Cloud Firestore sin `apiKey` (`app.js`, `ver_dispositivos.py`)**:
+   - Eliminado por completo el parámetro `apiKey` público de `app.js` y `ver_dispositivos.py`, conectando directamente con `https://firestore.googleapis.com/v1/projects/tasa-venezuela-2026/...` bajo las reglas de seguridad de `firestore.rules`.
+2. **Restricción de la llave en Google Cloud y resolución en GitHub**:
+   - Restringida la llave Web original en Google Cloud al dominio oficial `darwindiaz328-ai.github.io` y resuelta la alerta `#1` en GitHub Secret Scanning.
+3. **Versión de Cache PWA (`index.html`, `sw.js`)**:
+   - Incrementada a `tasavenezuela-cache-v40` (`?v=40`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `security(firebase): eliminar apiKey de app.js y usar Firestore directo v40`.
