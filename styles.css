@@ -2256,3 +2256,189 @@ body {
 [data-theme="light"] .chart-stat-box {
   background: hsl(0, 0%, 100%);
 }
+
+
+/* ===================================================
+   PANEL PRIVADO DE CONTEO DE DISPOSITIVOS (v39)
+   =================================================== */
+.header-logo {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.admin-modal-sheet {
+  max-width: 430px;
+  gap: 12px;
+}
+
+.admin-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.admin-modal-title-group h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-modal-title-group h3 i {
+  color: #38bdf8;
+}
+
+.admin-modal-title-group p {
+  font-size: 0.74rem;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.admin-pin-view,
+.admin-stats-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.admin-pin-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.admin-pin-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.admin-pin-input {
+  flex: 1;
+  background: hsl(222, 47%, 7%);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  outline: none;
+}
+
+.admin-pin-input:focus {
+  border-color: #38bdf8;
+}
+
+.btn-admin-submit {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 0 18px;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-pin-error {
+  font-size: 0.76rem;
+  color: #f87171;
+  font-weight: 600;
+}
+
+.admin-hero-box {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(37, 99, 235, 0.12) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 14px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+
+.admin-hero-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #7dd3fc;
+}
+
+.admin-hero-number {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--text-main);
+}
+
+.admin-hero-note {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.admin-section-label {
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.admin-web-note {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 7px 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+}
+
+.admin-web-note strong {
+  color: var(--text-main);
+}
+
+.admin-actions-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.btn-admin-secondary {
+  flex: 1;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-admin-lock {
+  color: var(--text-dim);
+}
+
+[data-theme="light"] .admin-pin-input {
+  background: #ffffff;
+}
+
+[data-theme="light"] .admin-hero-label {
+  color: #0284c7;
+}

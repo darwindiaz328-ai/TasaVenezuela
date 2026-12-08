@@ -1,10 +1,10 @@
-const CACHE_NAME = 'tasavenezuela-cache-v38';
+const CACHE_NAME = 'tasavenezuela-cache-v39';
 
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=38',
-  './app.js?v=38',
+  './styles.css?v=39',
+  './app.js?v=39',
   './historial.json',
   './manifest.json',
   './favicon.png',
@@ -56,6 +56,11 @@ self.addEventListener('activate', (event) => {
 // Fetch: Estrategia diferenciada
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
+
+  // Ignorar métodos distintos de GET y llamadas en vivo a APIs de Firebase / Google
+  if (event.request.method !== 'GET' || url.hostname.endsWith('googleapis.com')) {
+    return;
+  }
 
   // 1. Navegación / HTML: Network-first sin caché HTTP con fallback a caché
   if (event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html')) {

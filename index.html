@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
   <meta name="format-detection" content="telephone=no">
 
-  <link rel="stylesheet" href="styles.css?v=38">
+  <link rel="stylesheet" href="styles.css?v=39">
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <!-- FontAwesome Icons -->
@@ -629,6 +629,85 @@
     </div>
   </div>
 
-  <script src="app.js?v=38"></script>
+  <!-- Modal Panel Privado de Dispositivos Instalados (5 toques en el logo) -->
+  <div id="admin-devices-modal" class="ios-modal admin-devices-modal" aria-hidden="true">
+    <div class="ios-modal-backdrop" id="admin-modal-backdrop"></div>
+    <div class="ios-modal-sheet admin-modal-sheet">
+      <div class="ios-modal-handle"></div>
+      <div class="admin-modal-header">
+        <div class="admin-modal-title-group">
+          <h3><i class="fa-solid fa-mobile-screen-button"></i> Dispositivos Instalados</h3>
+          <p id="admin-modal-subtitle">Conteo único por dispositivo (sin duplicados)</p>
+        </div>
+        <button type="button" id="admin-modal-close" class="btn-close-modal" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <!-- Vista 1: Desbloqueo con clave privada -->
+      <div id="admin-pin-view" class="admin-pin-view">
+        <p class="admin-pin-desc">Ingresa tu clave de acceso:</p>
+        <div class="admin-pin-row">
+          <input type="password" id="admin-pin-input" class="admin-pin-input" inputmode="numeric" maxlength="12" placeholder="••••••" autocomplete="off">
+          <button type="button" id="btn-admin-login" class="btn-admin-submit">Entrar</button>
+        </div>
+        <p id="admin-pin-error" class="admin-pin-error" style="display: none;"></p>
+      </div>
+
+      <!-- Vista 2: Estadísticas en tiempo real -->
+      <div id="admin-stats-view" class="admin-stats-view" style="display: none;">
+        <div class="admin-hero-box">
+          <span class="admin-hero-label">TOTAL CON LA APP / APK INSTALADA</span>
+          <strong class="admin-hero-number" id="stat-installed-total">--</strong>
+          <span class="admin-hero-note">Cada teléfono cuenta 1 sola vez aunque abra o actualice la app</span>
+        </div>
+
+        <div class="admin-section-label">Por sistema operativo (instalados)</div>
+        <div class="chart-stats-grid">
+          <div class="chart-stat-box">
+            <span class="chart-stat-label">Android</span>
+            <strong class="chart-stat-val" id="stat-plat-android">--</strong>
+          </div>
+          <div class="chart-stat-box">
+            <span class="chart-stat-label">iPhone / iPad</span>
+            <strong class="chart-stat-val" id="stat-plat-ios">--</strong>
+          </div>
+          <div class="chart-stat-box">
+            <span class="chart-stat-label">PC / Otros</span>
+            <strong class="chart-stat-val" id="stat-plat-other">--</strong>
+          </div>
+        </div>
+
+        <div class="admin-section-label">Actividad reciente (instalados)</div>
+        <div class="chart-stats-grid">
+          <div class="chart-stat-box">
+            <span class="chart-stat-label">Últimas 24h</span>
+            <strong class="chart-stat-val" id="stat-active-24h">--</strong>
+          </div>
+          <div class="chart-stat-box">
+            <span class="chart-stat-label">Últimos 7D</span>
+            <strong class="chart-stat-val" id="stat-active-7d">--</strong>
+          </div>
+          <div class="chart-stat-box">
+            <span class="chart-stat-label">Últimos 30D</span>
+            <strong class="chart-stat-val" id="stat-active-30d">--</strong>
+          </div>
+        </div>
+
+        <div class="admin-web-note">
+          <span>Visitantes solo en navegador (sin instalar): <strong id="stat-web-only">--</strong></span>
+        </div>
+
+        <div class="admin-actions-row">
+          <button type="button" id="btn-admin-refresh" class="btn-admin-secondary">
+            <i class="fa-solid fa-rotate"></i> Actualizar
+          </button>
+          <button type="button" id="btn-admin-logout" class="btn-admin-secondary btn-admin-lock">
+            <i class="fa-solid fa-lock"></i> Bloquear
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=39"></script>
 </body>
 </html>

@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Llave criptográfica SHA-256 del PIN privado (no listable ni modificable públicamente)
+    match /admin_keys/{keyHash} {
+      allow get: if keyHash.matches('^[0-9a-f]{64}$');
+      allow list, write: if false;
+    }
+
+    // Registro único anónimo por dispositivo (1 documento = 1 UUID v4 único)
+    match /devices/{deviceId} {
+      allow read: if true;
+
+      // Cada dispositivo solo puede crear o actualizar un UUID v4 válido con esquema estricto, sin poder borrar
+      allow create, update: if deviceId.matches('^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')
+                            && request.resource.data.keys().hasOnly([
+                              'deviceId',
+                              'isInstalled',
+                              'installType',
+                              'platform',
+                              'appVersion',
+                              'firstSeen',
+                              'lastSeen'
+                            ])
+                            && request.resource.data.deviceId == deviceId
+                            && request.resource.data.isInstalled is bool
+                            && request.resource.data.installType is string
+                            && request.resource.data.installType.size() <= 32
+                            && request.resource.data.platform is string
+                            && request.resource.data.platform.size() <= 32
+                            && request.resource.data.appVersion is string
+                            && request.resource.data.appVersion.size() <= 20
+                            && request.resource.data.firstSeen is string
+                            && request.resource.data.firstSeen.size() <= 40
+                            && request.resource.data.lastSeen is string
+                            && request.resource.data.lastSeen.size() <= 40;
+
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

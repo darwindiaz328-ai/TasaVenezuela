@@ -1124,3 +1124,30 @@ Tras detectar el desfase del sufijo `"Z"` en `update_rates.py`, el usuario solic
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `fix(time): mostrar hora del dispositivo al abrir y blindar offset -04:00 en backend v38`.
+
+
+---
+
+## 48. Sistema de Conteo Único de Dispositivos Instalados en Firebase sin Duplicados (`v39`) (08/12/2026)
+
+### Requerimiento del Usuario
+El usuario solicitó saber cuántos dispositivos tienen instalada la aplicación garantizando que un mismo dispositivo jamás se contabilice dos veces, alojando la base en un proyecto nuevo y exclusivo de Firebase y pudiendo consultar las cifras tanto desde la PC como desde un panel privado en su teléfono:
+> *"me puedes decir cuantos dispositivos tienen instalada esta apk"*
+> *"pero no se duplicara el conteo? no se puede contabiliazar un mismo dispositivo 2 veces"*
+> *"ok hazlo"* / *"utiliza firebase ya tengo cuenta alli"*
+
+### Solución Implementada
+1. **Proyecto Exclusivo en Firebase y Reglas de Seguridad (`tasa-venezuela-2026`, `firestore.rules`)**:
+   - Creado proyecto independiente `tasa-venezuela-2026` (sin tocar otros proyectos de la cuenta) con base Cloud Firestore (`nam5`) y Firebase Authentication con registro público bloqueado (`disabledUserSignup: true`) y cuenta única de administrador con PIN privado de 6 dígitos.
+   - Desplegadas reglas `firestore.rules` donde cada dispositivo solo puede hacer `create/update` sobre su propio documento `devices/{deviceId}` con formato estricto UUID v4, prohibiendo `delete` y restringiendo la lectura/conteo exclusivamente al administrador autenticado.
+2. **Identidad Única Triple Anti-Duplicados en Cliente (`app.js`)**:
+   - Implementada `obtenerOCrearDeviceUuidUnico()` respaldando el mismo UUID v4 en tres capas locales (`localStorage`, `IndexedDB` y cookie de primer origen a 10 años). Si cualquiera sobrevive, restaura el mismo ID sin duplicar jamás el teléfono, incluso al abrir la app múltiples veces, actualizar versiones o pasar de navegador a PWA/APK instalada (`appinstalled`, `standalone`, TWA `android-app://` o WebView).
+   - Latido optimizado a máximo 1 escritura cada 12 horas por dispositivo (o inmediato al instalar/actualizar versión) mediante API REST directa de Firestore (0 KB de librerías externas).
+3. **Panel Privado 100% Oculto en el Teléfono + Script en PC (`index.html`, `styles.css`, `app.js`, `ver_dispositivos.py`)**:
+   - Acceso completamente invisible (sin botones, textos ni cambio de cursor) pulsando **5 veces seguidas sobre el logo `TasaVenezuela`** en el encabezado, exigiendo siempre la clave privada personalizada validada por hash `SHA-256` contra `/admin_keys` en Firestore (y bloqueándose automáticamente al cerrar el panel), mostrando total de instalados, desglose Android / iPhone / PC, activos 24h / 7D / 30D y visitantes solo navegador separados.
+   - Creado `ver_dispositivos.py` para consultar el reporte completo en cualquier momento desde la terminal local.
+4. **Versión de Cache PWA (`index.html`, `sw.js`)**:
+   - Incrementada a `tasavenezuela-cache-v39` (`?v=39`) y excluidas las peticiones `googleapis.com` / no-`GET` del interceptor del Service Worker.
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(analytics): conteo unico de dispositivos instalados en Firebase con panel oculto v39`.

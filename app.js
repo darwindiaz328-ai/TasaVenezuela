@@ -159,6 +159,8 @@ document.addEventListener("DOMContentLoaded", () => {
   configurarGraficoHistorico();
   configurarTema();
   configurarPWA();
+  inicializarRegistroDispositivoUnico();
+  configurarPanelPrivadoDispositivos();
 });
 
 async function cargarDatosYArrancar() {
@@ -2068,5 +2070,398 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
     ctx.lineTo(x, y + radius);
     ctx.quadraticCurveTo(x, y, x + radius, y);
     ctx.closePath();
+  }
+}
+
+/* ===================================================
+   REGISTRO ÚNICO DE DISPOSITIVOS SIN DUPLICADOS (FIREBASE FIRESTORE v39)
+   =================================================== */
+const FB_DEVICE_CONFIG = {
+  projectId: "tasa-venezuela-2026",
+  apiKey: "AIzaSyDO5SQ6BlFJSlpMGa3Yk5D-hErsyUevuTw",
+  pinSalt: "tasavzla-admin-v1:",
+  appVersion: "v39"
+};
+
+const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const LS_DEVICE_UUID = "tasavzla_device_uuid";
+const LS_FIRST_SEEN = "tasavzla_device_first_seen";
+const LS_INSTALLED_FLAG = "tasavzla_device_is_installed";
+const LS_LAST_PING_TS = "tasavzla_device_last_ping_ts";
+const LS_LAST_PING_VER = "tasavzla_device_last_ping_ver";
+const LS_LAST_PING_INST = "tasavzla_device_last_ping_inst";
+
+function generarUuidV4() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    const id = window.crypto.randomUUID().toLowerCase();
+    if (UUID_V4_REGEX.test(id)) return id;
+  }
+  const bytes = new Uint8Array(16);
+  if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
+function leerCookieUuid() {
+  const m = document.cookie.match(/(?:^|;\s*)tasavzla_duid=([^;]+)/);
+  const val = m ? decodeURIComponent(m[1]).trim().toLowerCase() : "";
+  return UUID_V4_REGEX.test(val) ? val : null;
+}
+
+function guardarCookieUuid(uuid) {
+  try {
+    document.cookie = `tasavzla_duid=${encodeURIComponent(uuid)}; path=/; max-age=315360000; SameSite=Lax`;
+  } catch (_) {}
+}
+
+function idbOperacionUuid(modo, valorGuardar = null) {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) return resolve(null);
+    try {
+      const req = window.indexedDB.open("TasaVzlaIdentityDB", 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("identity")) {
+          db.createObjectStore("identity");
+        }
+      };
+      req.onsuccess = (e) => {
+        const db = e.target.result;
+        try {
+          const tx = db.transaction("identity", modo === "write" ? "readwrite" : "readonly");
+          const store = tx.objectStore("identity");
+          if (modo === "write") {
+            store.put(valorGuardar, "device_uuid");
+            tx.oncomplete = () => { db.close(); resolve(valorGuardar); };
+            tx.onerror = () => { db.close(); resolve(null); };
+          } else {
+            const getReq = store.get("device_uuid");
+            getReq.onsuccess = () => {
+              const v = typeof getReq.result === "string" ? getReq.result.trim().toLowerCase() : "";
+              db.close();
+              resolve(UUID_V4_REGEX.test(v) ? v : null);
+            };
+            getReq.onerror = () => { db.close(); resolve(null); };
+          }
+        } catch (_) {
+          db.close();
+          resolve(null);
+        }
+      };
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+async function obtenerOCrearDeviceUuidUnico() {
+  let lsVal = "";
+  try { lsVal = (localStorage.getItem(LS_DEVICE_UUID) || "").trim().toLowerCase(); } catch (_) {}
+  const cookieVal = leerCookieUuid();
+  const idbVal = await idbOperacionUuid("read");
+
+  const existente = [lsVal, idbVal, cookieVal].find((v) => v && UUID_V4_REGEX.test(v));
+  const finalUuid = existente || generarUuidV4();
+
+  // Sincronizar en las 3 capas locales para que jamás se pierda ni duplique en el mismo dispositivo
+  try { localStorage.setItem(LS_DEVICE_UUID, finalUuid); } catch (_) {}
+  guardarCookieUuid(finalUuid);
+  if (idbVal !== finalUuid) {
+    await idbOperacionUuid("write", finalUuid);
+  }
+  return finalUuid;
+}
+
+function detectarEstadoInstalacionDispositivo() {
+  const ua = navigator.userAgent || "";
+  const isStandaloneMedia =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: fullscreen)").matches ||
+    window.matchMedia("(display-mode: minimal-ui)").matches;
+  const isIosStandalone = window.navigator.standalone === true;
+  const isAndroidTwa = (document.referrer || "").includes("android-app://");
+  const isAndroidWebViewApk = /;\s*wv\)/i.test(ua) || (/Android/i.test(ua) && /Version\/[\d.]+/i.test(ua));
+
+  let instaladoPrevio = false;
+  try { instaladoPrevio = localStorage.getItem(LS_INSTALLED_FLAG) === "1"; } catch (_) {}
+
+  const isInstalledNow = Boolean(isStandaloneMedia || isIosStandalone || isAndroidTwa || isAndroidWebViewApk || instaladoPrevio);
+  if (isInstalledNow) {
+    try { localStorage.setItem(LS_INSTALLED_FLAG, "1"); } catch (_) {}
+  }
+
+  let installType = "web_browser";
+  if (isAndroidTwa || isAndroidWebViewApk) installType = "apk_android";
+  else if (isIosStandalone) installType = "pwa_ios";
+  else if (isStandaloneMedia || instaladoPrevio) installType = "pwa_installed";
+
+  let platform = "Otro";
+  if (/android/i.test(ua)) platform = "Android";
+  else if (/iphone|ipad|ipod/i.test(ua)) platform = "iPhone / iPad";
+  else if (/windows/i.test(ua)) platform = "Windows";
+  else if (/macintosh|mac os x/i.test(ua)) platform = "Mac";
+  else if (/linux/i.test(ua)) platform = "Linux";
+
+  return { isInstalled: isInstalledNow, installType, platform };
+}
+
+async function sincronizarDispositivoEnFirestore(forzar = false) {
+  if (typeof navigator.onLine === "boolean" && !navigator.onLine) return;
+  try {
+    const deviceId = await obtenerOCrearDeviceUuidUnico();
+    const { isInstalled, installType, platform } = detectarEstadoInstalacionDispositivo();
+    const ahoraMs = Date.now();
+    const ahoraIso = new Date(ahoraMs).toISOString();
+
+    let firstSeen = "";
+    try { firstSeen = localStorage.getItem(LS_FIRST_SEEN) || ""; } catch (_) {}
+    if (!firstSeen) {
+      firstSeen = ahoraIso;
+      try { localStorage.setItem(LS_FIRST_SEEN, firstSeen); } catch (_) {}
+    }
+
+    // Evitar escrituras innecesarias si el mismo teléfono abre la app muchas veces el mismo día
+    let lastPingTs = 0;
+    let lastVer = "";
+    let lastInst = "";
+    try {
+      lastPingTs = Number(localStorage.getItem(LS_LAST_PING_TS) || "0");
+      lastVer = localStorage.getItem(LS_LAST_PING_VER) || "";
+      lastInst = localStorage.getItem(LS_LAST_PING_INST) || "";
+    } catch (_) {}
+
+    const cambioInstalacion = String(isInstalled) !== lastInst;
+    const cambioVersion = FB_DEVICE_CONFIG.appVersion !== lastVer;
+    const pasaron12Horas = (ahoraMs - lastPingTs) >= (12 * 3600 * 1000);
+
+    if (!forzar && !cambioInstalacion && !cambioVersion && !pasaron12Horas) {
+      return;
+    }
+
+    const endpoint = `https://firestore.googleapis.com/v1/projects/${FB_DEVICE_CONFIG.projectId}/databases/(default)/documents/devices/${deviceId}?key=${FB_DEVICE_CONFIG.apiKey}`;
+    const payload = {
+      fields: {
+        deviceId: { stringValue: deviceId },
+        isInstalled: { booleanValue: isInstalled },
+        installType: { stringValue: installType },
+        platform: { stringValue: platform },
+        appVersion: { stringValue: FB_DEVICE_CONFIG.appVersion },
+        firstSeen: { stringValue: firstSeen },
+        lastSeen: { stringValue: ahoraIso }
+      }
+    };
+
+    const res = await fetch(endpoint, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+      try {
+        localStorage.setItem(LS_LAST_PING_TS, String(ahoraMs));
+        localStorage.setItem(LS_LAST_PING_VER, FB_DEVICE_CONFIG.appVersion);
+        localStorage.setItem(LS_LAST_PING_INST, String(isInstalled));
+      } catch (_) {}
+    }
+  } catch (_) {
+    // Silencioso para no interferir jamás con la experiencia del usuario
+  }
+}
+
+function inicializarRegistroDispositivoUnico() {
+  // Registrar en segundo plano tras cargar la interfaz principal
+  setTimeout(() => { sincronizarDispositivoEnFirestore(false); }, 1200);
+
+  // Si el usuario instala la app en este momento, marcar ese mismo ID como instalado sin duplicar
+  window.addEventListener("appinstalled", () => {
+    try { localStorage.setItem(LS_INSTALLED_FLAG, "1"); } catch (_) {}
+    sincronizarDispositivoEnFirestore(true);
+  });
+}
+
+function configurarPanelPrivadoDispositivos() {
+  const logoEl = document.querySelector(".header-logo");
+  const modal = document.getElementById("admin-devices-modal");
+  const backdrop = document.getElementById("admin-modal-backdrop");
+  const btnClose = document.getElementById("admin-modal-close");
+  const pinView = document.getElementById("admin-pin-view");
+  const statsView = document.getElementById("admin-stats-view");
+  const pinInput = document.getElementById("admin-pin-input");
+  const pinError = document.getElementById("admin-pin-error");
+  const btnLogin = document.getElementById("btn-admin-login");
+  const btnRefresh = document.getElementById("btn-admin-refresh");
+  const btnLogout = document.getElementById("btn-admin-logout");
+
+  if (!logoEl || !modal) return;
+
+  let tapCount = 0;
+  let tapTimer = null;
+  let adminUnlocked = false;
+
+  async function calcularHashPinAdmin(pin) {
+    const msgBuffer = new TextEncoder().encode(FB_DEVICE_CONFIG.pinSalt + pin);
+    const hashBuffer = await window.crypto.subtle.digest("SHA-256", msgBuffer);
+    return Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  async function verificarKeyHashEnFirestore(keyHash) {
+    if (!/^[0-9a-f]{64}$/.test(keyHash)) return false;
+    const url = `https://firestore.googleapis.com/v1/projects/${FB_DEVICE_CONFIG.projectId}/databases/(default)/documents/admin_keys/${keyHash}?key=${FB_DEVICE_CONFIG.apiKey}`;
+    const res = await fetch(url);
+    if (!res.ok) return false;
+    const doc = await res.json();
+    return Boolean(doc && doc.fields && doc.fields.active && doc.fields.active.booleanValue === true);
+  }
+
+  function abrirModalAdmin() {
+    adminUnlocked = false;
+    pinView.style.display = "flex";
+    statsView.style.display = "none";
+    if (pinInput) pinInput.value = "";
+    if (pinError) pinError.style.display = "none";
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+    setTimeout(() => { if (pinInput) pinInput.focus(); }, 120);
+  }
+
+  function cerrarModalAdmin() {
+    adminUnlocked = false;
+    if (pinInput) pinInput.value = "";
+    if (pinError) pinError.style.display = "none";
+    pinView.style.display = "flex";
+    statsView.style.display = "none";
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  // Sin cursor:pointer ni pistas visuales para mantener el gesto 100% oculto
+  logoEl.addEventListener("click", () => {
+    tapCount++;
+    clearTimeout(tapTimer);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      abrirModalAdmin();
+    } else {
+      tapTimer = setTimeout(() => { tapCount = 0; }, 2200);
+    }
+  });
+
+  if (btnClose) btnClose.addEventListener("click", cerrarModalAdmin);
+  if (backdrop) backdrop.addEventListener("click", cerrarModalAdmin);
+
+  async function iniciarSesionConPin() {
+    const pin = (pinInput ? pinInput.value : "").trim();
+    if (!pin) return;
+    if (pinError) pinError.style.display = "none";
+    if (btnLogin) btnLogin.disabled = true;
+
+    try {
+      const keyHash = await calcularHashPinAdmin(pin);
+      const valido = await verificarKeyHashEnFirestore(keyHash);
+      if (!valido) {
+        throw new Error("Clave incorrecta");
+      }
+      adminUnlocked = true;
+      if (pinInput) pinInput.value = "";
+      pinView.style.display = "none";
+      statsView.style.display = "flex";
+      await cargarEstadisticasFirestore();
+    } catch (_) {
+      if (pinError) {
+        pinError.textContent = "Clave incorrecta o sin conexión.";
+        pinError.style.display = "block";
+      }
+    } finally {
+      if (btnLogin) btnLogin.disabled = false;
+    }
+  }
+
+  async function cargarEstadisticasFirestore() {
+    if (!adminUnlocked) return;
+    const elTotal = document.getElementById("stat-installed-total");
+    if (elTotal) elTotal.textContent = "...";
+
+    const docs = [];
+    let pageToken = "";
+    const baseUrl = `https://firestore.googleapis.com/v1/projects/${FB_DEVICE_CONFIG.projectId}/databases/(default)/documents/devices`;
+
+    while (true) {
+      const url = `${baseUrl}?pageSize=300&key=${FB_DEVICE_CONFIG.apiKey}` + (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "");
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Error leyendo Firestore");
+      const data = await res.json();
+      (data.documents || []).forEach((doc) => {
+        const f = doc.fields || {};
+        docs.push({
+          isInstalled: Boolean(f.isInstalled && f.isInstalled.booleanValue),
+          platform: (f.platform && f.platform.stringValue) || "Otro",
+          lastSeen: (f.lastSeen && f.lastSeen.stringValue) || ""
+        });
+      });
+      pageToken = data.nextPageToken || "";
+      if (!pageToken) break;
+    }
+
+    const ahora = Date.now();
+    const instalados = docs.filter((d) => d.isInstalled);
+    const soloWeb = docs.length - instalados.length;
+
+    let android = 0, ios = 0, otros = 0;
+    let act24h = 0, act7d = 0, act30d = 0;
+
+    instalados.forEach((d) => {
+      const p = d.platform.toLowerCase();
+      if (p.includes("android")) android++;
+      else if (p.includes("iphone") || p.includes("ipad") || p.includes("ios")) ios++;
+      else otros++;
+
+      const ts = Date.parse(d.lastSeen);
+      if (!isNaN(ts)) {
+        const diff = ahora - ts;
+        if (diff <= 24 * 3600 * 1000) act24h++;
+        if (diff <= 7 * 24 * 3600 * 1000) act7d++;
+        if (diff <= 30 * 24 * 3600 * 1000) act30d++;
+      }
+    });
+
+    if (elTotal) elTotal.textContent = String(instalados.length);
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    setTxt("stat-plat-android", android);
+    setTxt("stat-plat-ios", ios);
+    setTxt("stat-plat-other", otros);
+    setTxt("stat-active-24h", act24h);
+    setTxt("stat-active-7d", act7d);
+    setTxt("stat-active-30d", act30d);
+    setTxt("stat-web-only", soloWeb);
+  }
+
+  if (btnLogin) btnLogin.addEventListener("click", iniciarSesionConPin);
+  if (pinInput) {
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") iniciarSesionConPin();
+    });
+  }
+  if (btnRefresh) {
+    btnRefresh.addEventListener("click", async () => {
+      try {
+        await cargarEstadisticasFirestore();
+        mostrarToast("Conteo actualizado");
+      } catch (_) {
+        mostrarToast("No se pudo actualizar el conteo");
+      }
+    });
+  }
+  if (btnLogout) {
+    btnLogout.addEventListener("click", cerrarModalAdmin);
   }
 }

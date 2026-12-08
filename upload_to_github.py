@@ -51,6 +51,8 @@ files_to_push = [
     'validate_history.py',
     'trigger_webhook.py',
     'setup_cloud_cron.py',
+    'ver_dispositivos.py',
+    'firestore.rules',
     'upload_to_github.py',
     '.gitignore',
     'index.html',

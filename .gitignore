@@ -1,5 +1,7 @@
 .github_token
 .github_dispatch_token
 .cronjob_api_key
+.firebase_admin.json
+.firebase/
 __pycache__/
 *.pyc
