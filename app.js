@@ -1933,105 +1933,23 @@ function configurarPWA() {
 }
 
 /* ===================================================
-   ANIMATED SPLASH SCREEN (Bandera Vectorial Ultra-HD Realista 60FPS)
+   ANIMATED SPLASH SCREEN (Bandera Real 3D de Seda Libre 60FPS)
    =================================================== */
-function crearLienzoBanderaVenezuelaHD(size) {
-  const off = document.createElement("canvas");
-  off.width = size;
-  off.height = size;
-  const octx = off.getContext("2d");
-  if (!octx) return null;
-
-  const bandH = size / 3;
-
-  // 1. Franjas oficiales con tonos ricos y gradiente sutil de profundidad textil
-  const gYellow = octx.createLinearGradient(0, 0, size, bandH);
-  gYellow.addColorStop(0, "#FFD926");
-  gYellow.addColorStop(0.5, "#F7C600");
-  gYellow.addColorStop(1, "#E5AE00");
-  octx.fillStyle = gYellow;
-  octx.fillRect(0, 0, size, bandH + 1);
-
-  const gBlue = octx.createLinearGradient(0, bandH, size, bandH * 2);
-  gBlue.addColorStop(0, "#003AA8");
-  gBlue.addColorStop(0.5, "#002B84");
-  gBlue.addColorStop(1, "#001E62");
-  octx.fillStyle = gBlue;
-  octx.fillRect(0, bandH, size, bandH + 1);
-
-  const gRed = octx.createLinearGradient(0, bandH * 2, size, size);
-  gRed.addColorStop(0, "#DB162F");
-  gRed.addColorStop(0.5, "#C8102E");
-  gRed.addColorStop(1, "#A30B22");
-  octx.fillStyle = gRed;
-  octx.fillRect(0, bandH * 2, size, bandH + 1);
-
-  // 2. Micro-trama de tejido de tela realista (sutil, sin costo en el loop de animación)
-  octx.save();
-  octx.fillStyle = "rgba(255, 255, 255, 0.028)";
-  const step = Math.max(3, Math.round(size / 140));
-  for (let y = 0; y < size; y += step * 2) {
-    octx.fillRect(0, y, size, 1);
+function dibujarEstrellaSplash(ctx, cx, cy, outerR, innerR, rotRad, fillStyle) {
+  ctx.save();
+  ctx.beginPath();
+  for (let p = 0; p < 10; p++) {
+    const r = p % 2 === 0 ? outerR : innerR;
+    const ang = rotRad - Math.PI / 2 + (p * Math.PI) / 5;
+    const x = cx + Math.cos(ang) * r;
+    const y = cy + Math.sin(ang) * r;
+    if (p === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
   }
-  octx.fillStyle = "rgba(0, 0, 0, 0.032)";
-  for (let x = 0; x < size; x += step * 2) {
-    octx.fillRect(x, 0, 1, size);
-  }
-  octx.restore();
-
-  // 3. Arco oficial de 8 estrellas blancas nítidas de 5 puntas en resolución nativa
-  function dibujarEstrella(ctx2, cx, cy, rExt, rInt, rotRad) {
-    ctx2.beginPath();
-    for (let p = 0; p < 10; p++) {
-      const r = p % 2 === 0 ? rExt : rInt;
-      const ang = rotRad - Math.PI / 2 + (p * Math.PI) / 5;
-      const px = cx + Math.cos(ang) * r;
-      const py = cy + Math.sin(ang) * r;
-      if (p === 0) ctx2.moveTo(px, py);
-      else ctx2.lineTo(px, py);
-    }
-    ctx2.closePath();
-    ctx2.fill();
-  }
-
-  const cxArc = size * 0.5;
-  const cyArc = size * 0.655;
-  const arcRadius = size * 0.255;
-  const starOuter = size * 0.034;
-  const starInner = starOuter * 0.4;
-  const startDeg = -146;
-  const endDeg = -34;
-
-  octx.save();
-  octx.fillStyle = "#FFFFFF";
-  octx.shadowColor = "rgba(0, 12, 42, 0.42)";
-  octx.shadowBlur = size * 0.012;
-  octx.shadowOffsetY = size * 0.004;
-
-  for (let s = 0; s < 8; s++) {
-    const t = s / 7;
-    const deg = startDeg + t * (endDeg - startDeg);
-    const rad = (deg * Math.PI) / 180;
-    const sx = cxArc + Math.cos(rad) * arcRadius;
-    const sy = cyArc + Math.sin(rad) * arcRadius;
-    // Rotación radial siguiendo la curvatura oficial del arco
-    const rot = rad + Math.PI / 2;
-    dibujarEstrella(octx, sx, sy, starOuter, starInner, rot);
-  }
-  octx.restore();
-
-  // 4. Viñeta suave de bordes para sensación de lienzo real iluminado
-  const vignette = octx.createRadialGradient(
-    size * 0.45, size * 0.42, size * 0.12,
-    size * 0.5, size * 0.5, size * 0.72
-  );
-  vignette.addColorStop(0, "rgba(255, 255, 255, 0.09)");
-  vignette.addColorStop(0.65, "rgba(0, 0, 0, 0)");
-  vignette.addColorStop(1, "rgba(0, 0, 0, 0.22)");
-  octx.fillStyle = vignette;
-  octx.fillRect(0, 0, size, size);
-
-  return off;
+  ctx.closePath();
+  ctx.fillStyle = fillStyle;
+  ctx.fill();
+  ctx.restore();
 }
 
 function iniciarSplashScreen() {
@@ -2044,18 +1962,9 @@ function iniciarSplashScreen() {
 
   const ctx = canvas.getContext("2d", { alpha: true });
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DURATION_MS = 900; // Arranque ágil y fluido sin bloquear al usuario
+  const DURATION_MS = 950;
 
-  // Resolución física nativa (Retina 2x/2.5x) para nitidez quirúrgica sin descargar PNGs pesados
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  const cssSize = Math.min(Math.round(window.innerWidth * 0.8), 310) || 280;
-  const pixelSize = Math.max(480, Math.min(760, Math.round(cssSize * dpr)));
-  canvas.width = pixelSize;
-  canvas.height = pixelSize;
-
-  const flagCanvas = ctx ? crearLienzoBanderaVenezuelaHD(pixelSize) : null;
-
-  if (!ctx || !flagCanvas) {
+  if (!ctx) {
     if (fallbackImg) fallbackImg.style.display = "block";
     canvas.style.display = "none";
     cerrarSplashConAnimacion(splashEl, 650);
@@ -2064,87 +1973,143 @@ function iniciarSplashScreen() {
 
   if (fallbackImg) fallbackImg.style.display = "none";
 
-  const squircleRadius = Math.round(pixelSize * 0.165);
+  const CSS_W = 340;
+  const CSS_H = 246;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  canvas.width = Math.round(CSS_W * dpr);
+  canvas.height = Math.round(CSS_H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const flagW = 286;
+  const flagH = 188;
+  const originX = (CSS_W - flagW) / 2;
+  const originY = (CSS_H - flagH) / 2 - 4;
+  const slices = 96;
+  const sliceW = flagW / slices;
+  const bandH = flagH / 3;
+  const cornerR = 11;
+
+  function renderBandera3D(elapsed) {
+    ctx.clearRect(0, 0, CSS_W, CSS_H);
+
+    const amp = Math.min(1, elapsed * 3.8) * 9.5;
+    const freq = 2.6;
+    const speed = 4.6;
+
+    function waveAt(u) {
+      const anchor = 0.14 + 0.86 * Math.pow(u, 0.72);
+      const phase = u * Math.PI * freq - elapsed * speed;
+      const y = (Math.sin(phase) * 0.78 + Math.cos(u * Math.PI * 1.6 - elapsed * speed * 0.58) * 0.22) * amp * anchor;
+      const slope = Math.cos(phase) * anchor;
+      return { y, slope };
+    }
+
+    // Sombra flotante suave sin ctx.filter blur() para máxima fluidez en WebViews Android
+    ctx.save();
+    ctx.translate(CSS_W / 2, originY + flagH + 17);
+    ctx.scale(1, 0.16);
+    const shadowGrad = ctx.createRadialGradient(0, 0, 14, 0, 0, flagW * 0.52);
+    shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.52)");
+    shadowGrad.addColorStop(0.55, "rgba(0, 0, 0, 0.24)");
+    shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = shadowGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, flagW * 0.52, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Contorno orgánico libre siguiendo el ondeo de la tela (sin caja cuadrada)
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i <= slices; i++) {
+      const u = i / slices;
+      const px = originX + u * flagW;
+      const w = waveAt(u);
+      const edgeRound = (u < 0.04 ? (1 - u / 0.04) * cornerR * 0.45 : 0) + (u > 0.96 ? ((u - 0.96) / 0.04) * cornerR * 0.45 : 0);
+      const py = originY + w.y + edgeRound;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    for (let i = slices; i >= 0; i--) {
+      const u = i / slices;
+      const px = originX + u * flagW;
+      const w = waveAt(u);
+      const edgeRound = (u < 0.04 ? (1 - u / 0.04) * cornerR * 0.45 : 0) + (u > 0.96 ? ((u - 0.96) / 0.04) * cornerR * 0.45 : 0);
+      const py = originY + flagH + w.y - edgeRound;
+      ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.clip();
+
+    // Franjas oficiales e iluminación especular sedosa 3D en pliegues
+    for (let i = 0; i < slices; i++) {
+      const u = i / slices;
+      const x = originX + i * sliceW;
+      const w = sliceW + 1.1;
+      const { y, slope } = waveAt(u);
+      const topY = originY + y;
+
+      ctx.fillStyle = "#F7C600";
+      ctx.fillRect(x, topY, w, bandH + 0.8);
+      ctx.fillStyle = "#003087";
+      ctx.fillRect(x, topY + bandH, w, bandH + 0.8);
+      ctx.fillStyle = "#C8102E";
+      ctx.fillRect(x, topY + bandH * 2, w, bandH + 0.8);
+
+      if (slope > 0.04) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.28, slope * 0.25)})`;
+        ctx.fillRect(x, topY, w, flagH);
+      } else if (slope < -0.04) {
+        ctx.fillStyle = `rgba(2, 8, 28, ${Math.min(0.36, -slope * 0.34)})`;
+        ctx.fillRect(x, topY, w, flagH);
+      }
+    }
+
+    // 8 estrellas blancas nítidas en arco siguiendo el movimiento de la franja azul
+    const cxArc = originX + flagW * 0.5;
+    const cyArc = originY + flagH * 0.695;
+    const arcR = flagH * 0.315;
+    for (let s = 0; s < 8; s++) {
+      const rad = ((-145 + (s / 7) * 110) * Math.PI) / 180;
+      const sx = cxArc + Math.cos(rad) * arcR;
+      const baseSy = cyArc + Math.sin(rad) * arcR;
+      const uStar = Math.max(0, Math.min(1, (sx - originX) / flagW));
+      const { y: dyStar, slope } = waveAt(uStar);
+
+      const brightness = Math.max(0.78, Math.min(1, 0.9 + slope * 0.15));
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 10, 40, 0.45)";
+      ctx.shadowBlur = 3;
+      dibujarEstrellaSplash(ctx, sx, baseSy + dyStar, 5.8, 2.35, rad + Math.PI / 2, `rgba(255, 255, 255, ${brightness})`);
+      ctx.restore();
+    }
+
+    // Lustre diagonal sutil de seda
+    const sheen = ctx.createLinearGradient(originX, originY, originX + flagW, originY + flagH);
+    sheen.addColorStop(0, "rgba(255, 255, 255, 0.16)");
+    sheen.addColorStop(0.4, "rgba(255, 255, 255, 0)");
+    sheen.addColorStop(1, "rgba(0, 0, 0, 0.18)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(originX, originY - 20, flagW, flagH + 40);
+
+    ctx.restore();
+  }
 
   if (reduceMotion) {
-    ctx.save();
-    dibujarRoundRect(ctx, 0, 0, pixelSize, pixelSize, squircleRadius);
-    ctx.clip();
-    ctx.drawImage(flagCanvas, 0, 0);
-    ctx.restore();
+    renderBandera3D(0.35);
     cerrarSplashConAnimacion(splashEl, 650);
     return;
   }
 
   let animFrameId = null;
   let animStartTime = null;
-  const SLICES = 48; // Curva de tela continua, sedosa y ultra nítida en HD nativo
   let cerrada = false;
 
   function renderWave(now) {
     if (cerrada) return;
     if (!animStartTime) animStartTime = now;
     const elapsed = (now - animStartTime) / 1000;
-
-    ctx.clearRect(0, 0, pixelSize, pixelSize);
-
-    const w = pixelSize;
-    const h = pixelSize;
-    const sliceW = w / SLICES;
-    const amp = Math.min(1, elapsed * 4.2) * (h * 0.028);
-    const waveFreq = 3.2;
-    const waveSpeed = 6.0;
-
-    ctx.save();
-    dibujarRoundRect(ctx, 0, 0, w, h, squircleRadius);
-    ctx.clip();
-
-    for (let i = 0; i < SLICES; i++) {
-      const u = i / SLICES;
-      // Anclaje sutil izquierdo (como ondeando en mástil) + doble armónico natural de seda
-      const pinFactor = 0.35 + 0.65 * Math.sin(u * Math.PI * 0.5);
-      const phase = u * Math.PI * waveFreq - elapsed * waveSpeed;
-      const wave1 = Math.sin(phase);
-      const wave2 = Math.cos(u * Math.PI * 2.0 - elapsed * (waveSpeed * 0.62)) * 0.32;
-      const dy = (wave1 + wave2) * amp * pinFactor;
-
-      const sx = i * sliceW;
-      const sw = sliceW + 1.2;
-      const dx = i * sliceW;
-      const dw = sliceW + 1.2;
-
-      ctx.drawImage(flagCanvas, sx, 0, sw, h, dx, dy, dw, h);
-
-      // Iluminación realista 3D en pliegues (brillo especular de seda en crestas y sombra en valles)
-      const slope = Math.cos(phase) * pinFactor;
-      if (slope > 0.06) {
-        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.24, slope * 0.24)})`;
-        ctx.fillRect(dx, 0, dw, h);
-      } else if (slope < -0.06) {
-        ctx.fillStyle = `rgba(0, 6, 20, ${Math.min(0.32, -slope * 0.32)})`;
-        ctx.fillRect(dx, 0, dw, h);
-      }
-    }
-
-    // Reflejo diagonal sutil superior y bisel interior para acabado nítido premium
-    const sheen = ctx.createLinearGradient(0, 0, w * 0.85, h * 0.85);
-    sheen.addColorStop(0, "rgba(255, 255, 255, 0.14)");
-    sheen.addColorStop(0.35, "rgba(255, 255, 255, 0.02)");
-    sheen.addColorStop(0.7, "rgba(0, 0, 0, 0)");
-    sheen.addColorStop(1, "rgba(0, 0, 0, 0.16)");
-    ctx.fillStyle = sheen;
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.restore();
-
-    // Borde sutil translúcido que enmarca la bandera con máxima nitidez
-    ctx.save();
-    dibujarRoundRect(ctx, 1, 1, w - 2, h - 2, squircleRadius);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-    ctx.lineWidth = Math.max(1.5, dpr);
-    ctx.stroke();
-    ctx.restore();
-
+    renderBandera3D(elapsed);
     if (!cerrada) {
       animFrameId = requestAnimationFrame(renderWave);
     }
@@ -2163,13 +2128,10 @@ function iniciarSplashScreen() {
     }, 280);
   }
 
-  // Permitir al usuario saltar la animación con un toque
   splashEl.addEventListener("click", finalizarSplash, { once: true });
   splashEl.addEventListener("touchstart", finalizarSplash, { passive: true, once: true });
 
-  // Arrancar al milisegundo 0 sin esperar descarga de ninguna imagen externa
   animFrameId = requestAnimationFrame(renderWave);
-
   setTimeout(finalizarSplash, DURATION_MS);
 }
 
@@ -2207,7 +2169,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v44"
+  appVersion: "v45"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

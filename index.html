@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
-  <link rel="stylesheet" href="styles.css?v=44">
+  <link rel="stylesheet" href="styles.css?v=45">
   <!-- Google Fonts (Carga asíncrona no bloqueante para arranque instantáneo) -->
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
@@ -34,7 +34,7 @@
       position: fixed;
       inset: 0;
       z-index: 999999;
-      background-color: #000000;
+      background-color: #050914;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -60,12 +60,13 @@
   <div id="app-splash-screen" class="splash-screen" aria-hidden="true">
     <div class="splash-content">
       <div class="splash-icon-container">
-        <canvas id="splash-canvas" width="620" height="620"></canvas>
+        <canvas id="splash-canvas" width="680" height="492"></canvas>
         <img id="splash-fallback-img" src="./icons/icon-512x512.png" alt="TasaVenezuela" class="splash-fallback-img" decoding="async" />
         <div class="splash-glow"></div>
       </div>
       <div class="splash-brand">
         <h2 class="splash-title">TasaVenezuela</h2>
+        <span class="splash-subtitle">Monitoreo en tiempo real</span>
         <div class="splash-progress-track">
           <div class="splash-progress-fill"></div>
         </div>
@@ -717,6 +718,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=44" defer></script>
+  <script src="app.js?v=45" defer></script>
 </body>
 </html>

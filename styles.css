@@ -1275,7 +1275,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 999999;
-  background-color: #000000;
+  background-color: #050914;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1309,8 +1309,8 @@ body {
 
 .splash-icon-container {
   position: relative;
-  width: min(82vw, 320px);
-  height: min(82vw, 320px);
+  width: min(90vw, 340px);
+  height: min(65vw, 246px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1339,7 +1339,7 @@ body {
   position: absolute;
   inset: -16%;
   border-radius: 50%;
-  background: radial-gradient(circle, hsla(217, 91%, 60%, 0.24) 0%, hsla(43, 96%, 56%, 0.12) 38%, transparent 68%);
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.16) 0%, rgba(37, 99, 235, 0.16) 44%, transparent 72%);
   pointer-events: none;
   z-index: 1;
 }
@@ -1357,12 +1357,12 @@ body {
 }
 
 #splash-canvas {
-  width: min(80vw, 310px);
-  height: min(80vw, 310px);
+  width: 100%;
+  height: 100%;
   position: relative;
   z-index: 3;
-  border-radius: 48px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .splash-fallback-img {
@@ -1407,6 +1407,14 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
   filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.6));
+}
+
+.splash-subtitle {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #94a3b8;
+  letter-spacing: 0.35px;
+  margin-top: -6px;
 }
 
 .splash-progress-track {

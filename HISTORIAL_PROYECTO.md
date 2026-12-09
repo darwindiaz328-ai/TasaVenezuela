@@ -1269,3 +1269,23 @@ Tras conocer la cantidad de dispositivos reales registrados, el usuario solicit�
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(analytics): registrar y mostrar caracteristicas tecnicas de dispositivos v44`.
+
+
+---
+
+## 54. Rediseño del Splash Screen: Bandera Real 3D de Seda Libre (`v45`) (09/12/2026)
+
+### Requerimiento del Usuario
+Al revisar las 3 propuestas visuales para mejorar el aspecto de la bandera de carga, el usuario seleccionó la opción **"1. Bandera Real 3D"** y solicitó aplicarla y publicarla de inmediato:
+> *"bandera real 3D aplica esa ahora mismo y subelo"*
+
+### Solución Implementada
+1. **Motor vectorial de Bandera 3D orgánica (`app.js`, `index.html`, `styles.css`)**:
+   - Eliminada la caja cuadrada rígida: la bandera ahora flota libremente en proporción oficial `3:2` (`286×188` CSS sobre canvas Retina DPR `340×246`), con bordes superior e inferior ondeando naturalmente al viento mediante `96` tiras suaves, anclaje izquierdo progresivo, doble armónico textil, sombreado especular de seda en crestas y valles, lustre diagonal y 8 estrellas vectoriales blancas siguiendo en tiempo real la curvatura de la franja azul.
+   - Sombra inferior suave renderizada con `createRadialGradient` (sin filtros `blur()` pesados para conservar fluidez 60 FPS en Android).
+   - Fondo de pantalla de carga refinado a azul medianoche `#050914`, halo ambiental dorado/azul y subtítulo `"Monitoreo en tiempo real"` bajo el título tricolor.
+2. **Versión de Cache PWA (`index.html`, `sw.js`)**:
+   - Incrementada a `tasavenezuela-cache-v45` (`?v=45`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` con mensaje `feat(splash): rediseno bandera real 3D de seda libre sin caja cuadrada v45`.
