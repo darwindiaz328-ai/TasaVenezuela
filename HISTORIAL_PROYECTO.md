@@ -1226,3 +1226,23 @@ En pantallas Retina / 3x modernas, escalar un PNG rasterizado de `192×192` sobr
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(splash): bandera de Venezuela vectorial Ultra-HD con textura textil realista v42`.
+
+
+---
+
+## 52. Filtro Anti-Bots en Registro de Dispositivos y Limpieza de Registros Automatizados (`v43`) (09/12/2026)
+
+### Requerimiento del Usuario
+Al auditar los registros de visitantes web en Firebase se detectaron 62 registros generados por rastreadores automatizados (*headless bots* en Linux tras cada despliegue). El usuario solicitó limpiarlos e impedir que vuelvan a registrarse:
+> *"ok hazlo"*
+
+### Solución Implementada
+1. **Filtro Anti-Bots (`app.js`)**:
+   - Añadida `esBotOEntornoAutomatizado()` que descarta automáticamente entornos automatizados (`navigator.webdriver`, `HeadlessChrome`, crawlers/spiders, `prerender`, ventanas `0×0`, navegadores sin idiomas y runners headless Linux en modo solo navegador), manteniendo intacto el registro de todos los teléfonos y usuarios reales.
+2. **Limpieza selectiva en Firebase (`tasa-venezuela-2026`)**:
+   - Eliminados exclusivamente los registros efímeros de bots (`isInstalled == false` y `platform == "Linux"`), preservando el 100% de los dispositivos reales instalados y visitantes reales.
+3. **Versión de Cache PWA (`index.html`, `sw.js`)**:
+   - Incrementada a `tasavenezuela-cache-v43` (`?v=43`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `fix(analytics): filtro anti-bots y limpieza de registros automatizados v43`.

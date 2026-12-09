@@ -2207,7 +2207,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v42"
+  appVersion: "v43"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -2339,11 +2339,31 @@ function detectarEstadoInstalacionDispositivo() {
   return { isInstalled: isInstalledNow, installType, platform };
 }
 
+function esBotOEntornoAutomatizado() {
+  try {
+    const ua = navigator.userAgent || "";
+    if (navigator.webdriver === true) return true;
+    if (/HeadlessChrome|PhantomJS|Playwright|Puppeteer|Selenium|bot\b|crawler|spider|slurp|lighthouse|pagespeed|googlebot|bingbot|yandex|duckduckbot|facebookexternalhit|whatsapp|telegrambot|twitterbot|discordbot|preview|curl|wget|python|node-fetch|axios/i.test(ua)) {
+      return true;
+    }
+    if (document.visibilityState === "prerender") return true;
+    if (!navigator.languages || navigator.languages.length === 0) return true;
+    if (window.outerWidth === 0 && window.outerHeight === 0) return true;
+    return false;
+  } catch (_) {
+    return false;
+  }
+}
+
 async function sincronizarDispositivoEnFirestore(forzar = false) {
   if (typeof navigator.onLine === "boolean" && !navigator.onLine) return;
+  if (esBotOEntornoAutomatizado()) return;
   try {
-    const deviceId = await obtenerOCrearDeviceUuidUnico();
     const { isInstalled, installType, platform } = detectarEstadoInstalacionDispositivo();
+    if (!isInstalled && platform === "Linux" && !("ontouchstart" in window) && (navigator.maxTouchPoints || 0) === 0) {
+      return;
+    }
+    const deviceId = await obtenerOCrearDeviceUuidUnico();
     const ahoraMs = Date.now();
     const ahoraIso = new Date(ahoraMs).toISOString();
 
