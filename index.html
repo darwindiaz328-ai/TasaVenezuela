@@ -17,11 +17,18 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
   <meta name="format-detection" content="telephone=no">
 
-  <link rel="stylesheet" href="styles.css?v=40">
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preload" as="image" href="./icons/icon-192x192.png">
+
+  <link rel="stylesheet" href="styles.css?v=41">
+  <!-- Google Fonts (Carga asíncrona no bloqueante para arranque instantáneo) -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
+  <!-- FontAwesome Icons (Carga asíncrona no bloqueante) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
   <!-- Estilos Críticos Splash Screen (Evita cualquier parpadeo de carga) -->
   <style>
     .splash-screen {
@@ -36,26 +43,26 @@
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      transition: opacity 0.38s cubic-bezier(0.4, 0, 0.2, 1),
-                  transform 0.38s cubic-bezier(0.4, 0, 0.2, 1),
-                  visibility 0.38s ease;
+      transition: opacity 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+                  visibility 0.26s ease;
       will-change: opacity, transform;
     }
     .splash-screen.splash-hidden {
       opacity: 0;
-      transform: scale(1.05);
+      transform: scale(1.03);
       pointer-events: none;
       visibility: hidden;
     }
   </style>
 </head>
 <body>
-  <!-- Animated Splash Screen (Apertura Fluida con Bandera Ondeante) -->
+  <!-- Animated Splash Screen (Apertura Fluida y Ligera con Bandera Ondeante) -->
   <div id="app-splash-screen" class="splash-screen" aria-hidden="true">
     <div class="splash-content">
       <div class="splash-icon-container">
-        <canvas id="splash-canvas" width="512" height="512"></canvas>
-        <img id="splash-fallback-img" src="./icons/icon-512x512.png" alt="TasaVenezuela" class="splash-fallback-img" />
+        <canvas id="splash-canvas" width="256" height="256"></canvas>
+        <img id="splash-fallback-img" src="./icons/icon-192x192.png" alt="TasaVenezuela" class="splash-fallback-img" decoding="async" />
         <div class="splash-glow"></div>
       </div>
       <div class="splash-brand">
@@ -708,6 +715,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=40"></script>
+  <script src="app.js?v=41" defer></script>
 </body>
 </html>

@@ -163,78 +163,16 @@ document.addEventListener("DOMContentLoaded", () => {
   configurarPanelPrivadoDispositivos();
 });
 
-async function cargarDatosYArrancar() {
-  let redExitosa = false;
-  const hayRedAparente = typeof navigator.onLine === "boolean" ? navigator.onLine : true;
-
-  // 1. Intentar obtener datos frescos de internet si hay conexión
-  if (hayRedAparente) {
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4500);
-      const ts = new Date().getTime();
-
-      const resHistorial = await fetch("./historial.json?t=" + ts, {
-        cache: "no-store",
-        signal: controller.signal
-      });
-      clearTimeout(timeoutId);
-
-      if (resHistorial.ok) {
-        const data = await resHistorial.json();
-        if (data && Object.keys(data).length > 0) {
-          historialCompleto = data;
-          redExitosa = true;
-          guardarActualizacionExitosa(data);
-        }
-      }
-    } catch (error) {
-      console.warn("Fallo al conectar con la red o timeout:", error);
-      redExitosa = false;
-    }
-  }
-
-  // 2. Si no hubo conexión o la petición falló, restaurar la última actualización recibida
-  if (!redExitosa) {
-    isOfflineMode = true;
-    lastReceivedUpdateInfo = recuperarInfoUltimaActualizacion();
-
-    let datosLocales = null;
-    try {
-      const guardado = localStorage.getItem(CACHE_KEY_HISTORIAL);
-      if (guardado) {
-        datosLocales = JSON.parse(guardado);
-      }
-    } catch (e) {
-      console.warn("Error leyendo historial de localStorage:", e);
-    }
-
-    if (datosLocales && Object.keys(datosLocales).length > 0) {
-      historialCompleto = datosLocales;
-    } else if (Object.keys(historialCompleto).length === 0) {
-      // Fallback estático de seguridad para primera apertura sin red
-      try {
-        const resFallback = await fetch("./historial.json");
-        if (resFallback.ok) {
-          historialCompleto = await resFallback.json();
-          guardarActualizacionExitosa(historialCompleto);
-        }
-      } catch (e) {
-        console.warn("Fallback estático no disponible:", e);
-      }
-    }
-  } else {
-    isOfflineMode = false;
-  }
+function aplicarHistorialEnUI(data) {
+  if (!data || Object.keys(data).length === 0) return false;
+  historialCompleto = data;
 
   const fechas = Object.keys(historialCompleto).sort((a, b) => b.localeCompare(a));
   const hoyVenezuela = getHoyVenezuelaISO();
 
-  // La fecha por defecto es la más reciente con cotizaciones registradas
   fechaHoyPorDefecto = fechas.length > 0 ? fechas[0] : hoyVenezuela;
   fechaActualActiva = fechaHoyPorDefecto;
 
-  // Límite máximo para el almanaque: nunca permitir fechas futuras posteriores a hoy
   maxFechaPermitida = fechas.length > 0 && fechas[0] > hoyVenezuela ? fechas[0] : hoyVenezuela;
   minFechaPermitida = fechas.length > 0 ? fechas[fechas.length - 1] : "2024-01-01";
 
@@ -248,7 +186,6 @@ async function cargarDatosYArrancar() {
 
   const inputFecha = document.getElementById("input-fecha");
   if (inputFecha) {
-    // Restringir el selector del calendario estrictamente a fechas anteriores y actuales
     inputFecha.max = maxFechaPermitida;
     inputFecha.min = minFechaPermitida;
     inputFecha.value = fechaHoyPorDefecto;
@@ -256,6 +193,78 @@ async function cargarDatosYArrancar() {
 
   updateUI(fechaHoyPorDefecto);
   actualizarEstadoOfflineUI();
+  return true;
+}
+
+async function cargarDatosYArrancar() {
+  // 0. Pintado INSTANTÁNEO desde localStorage (0ms de espera, elimina pantalla en 0,00 al abrir)
+  let pintadoDesdeCache = false;
+  try {
+    const guardado = localStorage.getItem(CACHE_KEY_HISTORIAL);
+    if (guardado) {
+      const datosLocales = JSON.parse(guardado);
+      if (datosLocales && Object.keys(datosLocales).length > 0) {
+        lastReceivedUpdateInfo = recuperarInfoUltimaActualizacion();
+        isOfflineMode = typeof navigator.onLine === "boolean" ? !navigator.onLine : false;
+        pintadoDesdeCache = aplicarHistorialEnUI(datosLocales);
+      }
+    }
+  } catch (e) {
+    console.warn("Error leyendo caché rápida de localStorage:", e);
+  }
+
+  let redExitosa = false;
+  const hayRedAparente = typeof navigator.onLine === "boolean" ? navigator.onLine : true;
+
+  // 1. Actualizar en segundo plano desde internet con timeout ágil
+  if (hayRedAparente) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const ts = new Date().getTime();
+
+      const resHistorial = await fetch("./historial.json?t=" + ts, {
+        cache: "no-store",
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (resHistorial.ok) {
+        const data = await resHistorial.json();
+        if (data && Object.keys(data).length > 0) {
+          redExitosa = true;
+          isOfflineMode = false;
+          guardarActualizacionExitosa(data);
+          aplicarHistorialEnUI(data);
+        }
+      }
+    } catch (error) {
+      console.warn("Fallo al conectar con la red o timeout:", error);
+      redExitosa = false;
+    }
+  }
+
+  // 2. Si no hubo conexión o falló la red
+  if (!redExitosa) {
+    isOfflineMode = true;
+    lastReceivedUpdateInfo = recuperarInfoUltimaActualizacion();
+
+    if (!pintadoDesdeCache && Object.keys(historialCompleto).length === 0) {
+      // Fallback estático de seguridad para primera apertura sin red
+      try {
+        const resFallback = await fetch("./historial.json");
+        if (resFallback.ok) {
+          const fbData = await resFallback.json();
+          guardarActualizacionExitosa(fbData);
+          aplicarHistorialEnUI(fbData);
+          return;
+        }
+      } catch (e) {
+        console.warn("Fallback estático no disponible:", e);
+      }
+    }
+    actualizarEstadoOfflineUI();
+  }
 }
 
 function actualizarEstadoOfflineUI() {
@@ -1935,26 +1944,30 @@ function iniciarSplashScreen() {
   if (!canvas) return;
 
   const ctx = canvas.getContext("2d", { alpha: true });
-  if (!ctx) {
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DURATION_MS = 850; // Arranque ágil y fluido sin bloquear al usuario
+
+  if (!ctx || reduceMotion) {
     if (fallbackImg) fallbackImg.style.display = "block";
-    cerrarSplashConAnimacion(splashEl, 1450);
+    canvas.style.display = "none";
+    cerrarSplashConAnimacion(splashEl, 650);
     return;
   }
 
-  // Cargar imagen oficial de la bandera en alta resolución
+  // Usar icono optimizado de 42KB (6x más liviano que 512px) sobre canvas 256x256 (4x menos píxeles en CPU/GPU)
   const img = new Image();
-  img.src = "./icons/icon-512x512.png";
+  img.decoding = "async";
+  img.src = "./icons/icon-192x192.png";
 
   let animFrameId = null;
   let animStartTime = null;
-  const DURATION_MS = 1450; // Duración óptima (1.45s) entre 1.2s y 1.8s
-  const SLICES = 64; // Tiras verticales para máxima fidelidad
+  const SLICES = 28; // Fluido y más del doble de rápido en teléfonos de gama media/baja
   let cerrada = false;
 
   function renderWave(now) {
+    if (cerrada) return;
     if (!animStartTime) animStartTime = now;
     const elapsed = (now - animStartTime) / 1000;
-    const progress = Math.min(1, (now - animStartTime) / DURATION_MS);
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -1964,50 +1977,38 @@ function iniciarSplashScreen() {
       const sliceWidth = w / SLICES;
       const srcSliceWidth = img.naturalWidth / SLICES;
 
-      // Amplitud progresiva: inicia suave y ondula con realismo
-      const waveAmplitude = Math.min(1, elapsed * 3.5) * 15;
-      const waveFreq = 3.6;
+      const waveAmplitude = Math.min(1, elapsed * 4.2) * 7.5;
+      const waveFreq = 3.4;
       const waveSpeed = 6.2;
 
       ctx.save();
-      // Recorte Squircle proporcional al tamaño ampliado del icono
-      dibujarRoundRect(ctx, 0, 0, w, h, 88);
+      dibujarRoundRect(ctx, 0, 0, w, h, 44);
       ctx.clip();
 
       for (let i = 0; i < SLICES; i++) {
         const u = i / SLICES;
-        // Armónicos combinados para simular lienzo de seda al viento
         const wave1 = Math.sin(u * Math.PI * waveFreq - elapsed * waveSpeed);
         const wave2 = Math.cos(u * Math.PI * 2.1 - elapsed * (waveSpeed * 0.65)) * 0.35;
         const totalWave = (wave1 + wave2) * waveAmplitude;
 
         const sx = i * srcSliceWidth;
-        const sy = 0;
-        const sw = srcSliceWidth + 0.5; // Solapamiento sutil para evitar líneas invisibles
-        const sh = img.naturalHeight;
-
+        const sw = srcSliceWidth + 0.5;
         const dx = i * sliceWidth;
-        const dy = totalWave;
-        const dw = sliceWidth + 0.5;
-        const dh = h;
+        const dw = sliceWidth + 0.6;
 
-        ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+        ctx.drawImage(img, sx, 0, sw, img.naturalHeight, dx, totalWave, dw, h);
 
-        // Iluminación tridimensional reactiva al ángulo de la onda
         const slope = Math.cos(u * Math.PI * waveFreq - elapsed * waveSpeed);
-        if (slope > 0.12) {
-          // Cresta iluminada por el sol
-          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.22, slope * 0.22)})`;
+        if (slope > 0.14) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.2, slope * 0.2)})`;
           ctx.fillRect(dx, 0, dw, h);
-        } else if (slope < -0.12) {
-          // Valle sombreado del pliegue
-          ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(0.32, -slope * 0.32)})`;
+        } else if (slope < -0.14) {
+          ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(0.28, -slope * 0.28)})`;
           ctx.fillRect(dx, 0, dw, h);
         }
       }
       ctx.restore();
     } else {
-      // Si la imagen aún no termina de cargar, mostrar fallback
       if (fallbackImg) fallbackImg.style.display = "block";
     }
 
@@ -2019,11 +2020,14 @@ function iniciarSplashScreen() {
   function finalizarSplash() {
     if (cerrada) return;
     cerrada = true;
+    if (animFrameId) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
     splashEl.classList.add("splash-hidden");
     setTimeout(() => {
       splashEl.style.display = "none";
-      if (animFrameId) cancelAnimationFrame(animFrameId);
-    }, 400);
+    }, 280);
   }
 
   // Permitir al usuario saltar la animación con un toque
@@ -2079,7 +2083,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v40"
+  appVersion: "v41"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -2276,8 +2280,13 @@ async function sincronizarDispositivoEnFirestore(forzar = false) {
 }
 
 function inicializarRegistroDispositivoUnico() {
-  // Registrar en segundo plano tras cargar la interfaz principal
-  setTimeout(() => { sincronizarDispositivoEnFirestore(false); }, 1200);
+  // Diferir telemetría en segundo plano hasta que la app esté completamente interactiva y libre
+  const lanzar = () => { sincronizarDispositivoEnFirestore(false); };
+  if (typeof window.requestIdleCallback === "function") {
+    setTimeout(() => window.requestIdleCallback(lanzar, { timeout: 2500 }), 1400);
+  } else {
+    setTimeout(lanzar, 1800);
+  }
 
   // Si el usuario instala la app en este momento, marcar ese mismo ID como instalado sin duplicar
   window.addEventListener("appinstalled", () => {

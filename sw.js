@@ -1,10 +1,10 @@
-const CACHE_NAME = 'tasavenezuela-cache-v40';
+const CACHE_NAME = 'tasavenezuela-cache-v41';
 
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=40',
-  './app.js?v=40',
+  './styles.css?v=41',
+  './app.js?v=41',
   './historial.json',
   './manifest.json',
   './favicon.png',
@@ -62,38 +62,57 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. Navegación / HTML: Network-first sin caché HTTP con fallback a caché
+  // 1. Navegación / HTML: Stale-While-Revalidate (apertura instantánea < 10ms desde caché + actualización en segundo plano)
   if (event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html')) {
     event.respondWith(
-      fetch(event.request.url, { cache: 'no-cache' })
-        .then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match('./index.html').then((res) => res || caches.match('./')))
+      caches.match('./index.html').then((cached) => {
+        const networkPromise = fetch(event.request.url, { cache: 'no-cache' })
+          .then((response) => {
+            if (response && response.status === 200) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => {
+                cache.put('./index.html', clone.clone());
+                cache.put(event.request, clone);
+              });
+            }
+            return response;
+          })
+          .catch(() => null);
+
+        if (cached) {
+          event.waitUntil(networkPromise);
+          return cached;
+        }
+        return networkPromise.then((res) => res || caches.match('./'));
+      })
     );
     return;
   }
 
-  // 2. CSS y JS propios: Network-first sin caché HTTP con fallback a caché (refleja cambios de diseño al instante en móviles)
+  // 2. CSS y JS propios: Stale-While-Revalidate (sin bloquear jamás el arranque esperando a internet)
   if (
     url.origin === self.location.origin &&
     (url.pathname.endsWith('.css') || url.pathname.endsWith('.js')) &&
     !url.pathname.endsWith('sw.js')
   ) {
     event.respondWith(
-      fetch(event.request.url, { cache: 'no-cache' })
-        .then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(event.request, { ignoreSearch: true }))
+      caches.match(event.request).then((cached) => {
+        const networkPromise = fetch(event.request.url, { cache: 'no-cache' })
+          .then((response) => {
+            if (response && response.status === 200) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            }
+            return response;
+          })
+          .catch(() => null);
+
+        if (cached) {
+          event.waitUntil(networkPromise);
+          return cached;
+        }
+        return networkPromise.then((res) => res || caches.match(event.request, { ignoreSearch: true }));
+      })
     );
     return;
   }

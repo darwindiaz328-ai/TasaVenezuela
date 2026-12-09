@@ -1171,3 +1171,35 @@ Al recibir una alerta preventiva de GitHub Secret Scanning por la `apiKey` Web p
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `security(firebase): eliminar apiKey de app.js y usar Firestore directo v40`.
+
+
+---
+
+## 50. Optimización Integral de Arranque Instantáneo y Fluidez en Dispositivos Móviles (`v41`) (09/12/2026)
+
+### Requerimiento del Usuario
+El usuario solicitó acelerar la apertura de la aplicación y eliminar cualquier traba o congelamiento al abrirla en distintos teléfonos:
+> *"necesito que esta app abra rapido en los diferentes dispositivos que la poseen, que no se trabe al abrir"*
+
+### Diagnóstico / Causa Raíz
+1. **Service Worker bloqueado por red (`sw.js`)**: `index.html`, `styles.css` y `app.js` usaban *Network-first* sin timeout; en conexiones móviles lentas o inestables la pantalla quedaba detenida esperando respuesta de GitHub Pages antes de renderizar.
+2. **CDNs externos bloqueando el primer pintado (`index.html`)**: Google Fonts y FontAwesome cargaban como hojas de estilo bloqueantes en `<head>`, retrasando el *First Contentful Paint*.
+3. **Espera de red antes de pintar tasas (`app.js`)**: `cargarDatosYArrancar()` esperaba hasta 4.5s por `historial.json` antes de llamar a `updateUI()`, aunque el teléfono ya tenía datos válidos en `localStorage`.
+4. **Sobrecarga de CPU y GPU al arrancar (`app.js`, `styles.css`)**: El splash dibujaba 64 tiras por frame sobre un canvas de `512×512` usando un PNG de `266 KB` durante `1450ms`, sumado a `filter: blur(100px)` y `filter: blur(24px)` sobre capas fijas.
+
+### Solución Implementada
+1. **Apertura instantánea *Stale-While-Revalidate* (`sw.js`)**:
+   - `index.html`, `styles.css` y `app.js` se sirven inmediatamente desde la caché local (< 10ms) y se revalidan en segundo plano sin congelar jamás el arranque.
+2. **Carga no bloqueante de fuentes, iconos y script (`index.html`)**:
+   - Añadido `preconnect` + carga asíncrona (`media="print" onload="this.media='all'"`) para Google Fonts y FontAwesome, `preload` del icono liviano `icon-192x192.png` (42 KB) y `defer` en `app.js?v=41`.
+3. **Pintado inmediato desde `localStorage` + actualización en segundo plano (`app.js`)**:
+   - `cargarDatosYArrancar()` renderiza las tasas al instante (0ms) desde caché local y refresca `historial.json` en segundo plano con timeout de `3.5s`.
+4. **Splash ligero y GPU liberada (`app.js`, `styles.css`)**:
+   - Optimizado `#splash-canvas` a `256×256` (4× menos píxeles), `28` tiras, imagen de `42 KB`, duración reducida a `850ms` con cancelación inmediata del `requestAnimationFrame` y soporte `prefers-reduced-motion`.
+   - Reemplazados `filter: blur(100px)` y `filter: blur(24px)` por `radial-gradient` puros de costo cero en GPU.
+   - Diferido el latido de dispositivo con `requestIdleCallback` para no competir con el arranque.
+5. **Versión de Cache PWA (`index.html`, `sw.js`)**:
+   - Incrementada a `tasavenezuela-cache-v41` (`?v=41`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `perf(startup): arranque instantaneo SWR, carga asincrona y splash ligero v41`.
