@@ -1203,3 +1203,26 @@ El usuario solicitó acelerar la apertura de la aplicación y eliminar cualquier
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `perf(startup): arranque instantaneo SWR, carga asincrona y splash ligero v41`.
+
+
+---
+
+## 51. Bandera de Venezuela Vectorial Ultra-HD con Textura Textil Realista en el Splash Screen (`v42`) (09/12/2026)
+
+### Requerimiento del Usuario
+Tras acelerar el arranque en `v41`, el usuario solicitó mejorar la nitidez y realismo de la bandera ondeante del splash screen:
+> *"deberias de mejorar los pixeles de la bandera y hacerla mas real y nitida"*
+
+### Diagnóstico / Causa Raíz
+En pantallas Retina / 3x modernas, escalar un PNG rasterizado de `192×192` sobre un contenedor visual de hasta `310px` CSS producía bordes ligeramente pixelados en las estrellas y franjas.
+
+### Solución Implementada
+1. **Generación vectorial en resolución física nativa DPR (`app.js`, `index.html`)**:
+   - Creada `crearLienzoBanderaVenezuelaHD(pixelSize)` que dibuja la bandera directamente en un canvas offscreen al tamaño físico exacto de la pantalla (`480px–760px` reales según `devicePixelRatio`), eliminando cualquier pixelado en estrellas y franjas y **0 KB de descarga de imagen** al abrir.
+2. **Realismo textil e iluminación 3D (`app.js`)**:
+   - Añadidos gradientes textiles en las tres franjas oficiales, micro-trama fina de tejido de tela, las 8 estrellas de 5 puntas en arco geométrico con suave sombra de relieve, anclaje progresivo izquierdo (efecto mástil), `48` tiras suaves con brillo especular en crestas, sombras profundas en valles, reflejo diagonal y bisel translúcido.
+3. **Versión de Cache PWA (`index.html`, `sw.js`)**:
+   - Incrementada a `tasavenezuela-cache-v42` (`?v=42`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(splash): bandera de Venezuela vectorial Ultra-HD con textura textil realista v42`.

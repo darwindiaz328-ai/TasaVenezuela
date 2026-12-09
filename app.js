@@ -1933,8 +1933,107 @@ function configurarPWA() {
 }
 
 /* ===================================================
-   ANIMATED SPLASH SCREEN (Efecto Bandera Ondeante 60FPS)
+   ANIMATED SPLASH SCREEN (Bandera Vectorial Ultra-HD Realista 60FPS)
    =================================================== */
+function crearLienzoBanderaVenezuelaHD(size) {
+  const off = document.createElement("canvas");
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext("2d");
+  if (!octx) return null;
+
+  const bandH = size / 3;
+
+  // 1. Franjas oficiales con tonos ricos y gradiente sutil de profundidad textil
+  const gYellow = octx.createLinearGradient(0, 0, size, bandH);
+  gYellow.addColorStop(0, "#FFD926");
+  gYellow.addColorStop(0.5, "#F7C600");
+  gYellow.addColorStop(1, "#E5AE00");
+  octx.fillStyle = gYellow;
+  octx.fillRect(0, 0, size, bandH + 1);
+
+  const gBlue = octx.createLinearGradient(0, bandH, size, bandH * 2);
+  gBlue.addColorStop(0, "#003AA8");
+  gBlue.addColorStop(0.5, "#002B84");
+  gBlue.addColorStop(1, "#001E62");
+  octx.fillStyle = gBlue;
+  octx.fillRect(0, bandH, size, bandH + 1);
+
+  const gRed = octx.createLinearGradient(0, bandH * 2, size, size);
+  gRed.addColorStop(0, "#DB162F");
+  gRed.addColorStop(0.5, "#C8102E");
+  gRed.addColorStop(1, "#A30B22");
+  octx.fillStyle = gRed;
+  octx.fillRect(0, bandH * 2, size, bandH + 1);
+
+  // 2. Micro-trama de tejido de tela realista (sutil, sin costo en el loop de animación)
+  octx.save();
+  octx.fillStyle = "rgba(255, 255, 255, 0.028)";
+  const step = Math.max(3, Math.round(size / 140));
+  for (let y = 0; y < size; y += step * 2) {
+    octx.fillRect(0, y, size, 1);
+  }
+  octx.fillStyle = "rgba(0, 0, 0, 0.032)";
+  for (let x = 0; x < size; x += step * 2) {
+    octx.fillRect(x, 0, 1, size);
+  }
+  octx.restore();
+
+  // 3. Arco oficial de 8 estrellas blancas nítidas de 5 puntas en resolución nativa
+  function dibujarEstrella(ctx2, cx, cy, rExt, rInt, rotRad) {
+    ctx2.beginPath();
+    for (let p = 0; p < 10; p++) {
+      const r = p % 2 === 0 ? rExt : rInt;
+      const ang = rotRad - Math.PI / 2 + (p * Math.PI) / 5;
+      const px = cx + Math.cos(ang) * r;
+      const py = cy + Math.sin(ang) * r;
+      if (p === 0) ctx2.moveTo(px, py);
+      else ctx2.lineTo(px, py);
+    }
+    ctx2.closePath();
+    ctx2.fill();
+  }
+
+  const cxArc = size * 0.5;
+  const cyArc = size * 0.655;
+  const arcRadius = size * 0.255;
+  const starOuter = size * 0.034;
+  const starInner = starOuter * 0.4;
+  const startDeg = -146;
+  const endDeg = -34;
+
+  octx.save();
+  octx.fillStyle = "#FFFFFF";
+  octx.shadowColor = "rgba(0, 12, 42, 0.42)";
+  octx.shadowBlur = size * 0.012;
+  octx.shadowOffsetY = size * 0.004;
+
+  for (let s = 0; s < 8; s++) {
+    const t = s / 7;
+    const deg = startDeg + t * (endDeg - startDeg);
+    const rad = (deg * Math.PI) / 180;
+    const sx = cxArc + Math.cos(rad) * arcRadius;
+    const sy = cyArc + Math.sin(rad) * arcRadius;
+    // Rotación radial siguiendo la curvatura oficial del arco
+    const rot = rad + Math.PI / 2;
+    dibujarEstrella(octx, sx, sy, starOuter, starInner, rot);
+  }
+  octx.restore();
+
+  // 4. Viñeta suave de bordes para sensación de lienzo real iluminado
+  const vignette = octx.createRadialGradient(
+    size * 0.45, size * 0.42, size * 0.12,
+    size * 0.5, size * 0.5, size * 0.72
+  );
+  vignette.addColorStop(0, "rgba(255, 255, 255, 0.09)");
+  vignette.addColorStop(0.65, "rgba(0, 0, 0, 0)");
+  vignette.addColorStop(1, "rgba(0, 0, 0, 0.22)");
+  octx.fillStyle = vignette;
+  octx.fillRect(0, 0, size, size);
+
+  return off;
+}
+
 function iniciarSplashScreen() {
   const splashEl = document.getElementById("app-splash-screen");
   if (!splashEl) return;
@@ -1945,23 +2044,41 @@ function iniciarSplashScreen() {
 
   const ctx = canvas.getContext("2d", { alpha: true });
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DURATION_MS = 850; // Arranque ágil y fluido sin bloquear al usuario
+  const DURATION_MS = 900; // Arranque ágil y fluido sin bloquear al usuario
 
-  if (!ctx || reduceMotion) {
+  // Resolución física nativa (Retina 2x/2.5x) para nitidez quirúrgica sin descargar PNGs pesados
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const cssSize = Math.min(Math.round(window.innerWidth * 0.8), 310) || 280;
+  const pixelSize = Math.max(480, Math.min(760, Math.round(cssSize * dpr)));
+  canvas.width = pixelSize;
+  canvas.height = pixelSize;
+
+  const flagCanvas = ctx ? crearLienzoBanderaVenezuelaHD(pixelSize) : null;
+
+  if (!ctx || !flagCanvas) {
     if (fallbackImg) fallbackImg.style.display = "block";
     canvas.style.display = "none";
     cerrarSplashConAnimacion(splashEl, 650);
     return;
   }
 
-  // Usar icono optimizado de 42KB (6x más liviano que 512px) sobre canvas 256x256 (4x menos píxeles en CPU/GPU)
-  const img = new Image();
-  img.decoding = "async";
-  img.src = "./icons/icon-192x192.png";
+  if (fallbackImg) fallbackImg.style.display = "none";
+
+  const squircleRadius = Math.round(pixelSize * 0.165);
+
+  if (reduceMotion) {
+    ctx.save();
+    dibujarRoundRect(ctx, 0, 0, pixelSize, pixelSize, squircleRadius);
+    ctx.clip();
+    ctx.drawImage(flagCanvas, 0, 0);
+    ctx.restore();
+    cerrarSplashConAnimacion(splashEl, 650);
+    return;
+  }
 
   let animFrameId = null;
   let animStartTime = null;
-  const SLICES = 28; // Fluido y más del doble de rápido en teléfonos de gama media/baja
+  const SLICES = 48; // Curva de tela continua, sedosa y ultra nítida en HD nativo
   let cerrada = false;
 
   function renderWave(now) {
@@ -1969,48 +2086,64 @@ function iniciarSplashScreen() {
     if (!animStartTime) animStartTime = now;
     const elapsed = (now - animStartTime) / 1000;
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, pixelSize, pixelSize);
 
-    if (img.complete && img.naturalWidth > 0) {
-      const w = canvas.width;
-      const h = canvas.height;
-      const sliceWidth = w / SLICES;
-      const srcSliceWidth = img.naturalWidth / SLICES;
+    const w = pixelSize;
+    const h = pixelSize;
+    const sliceW = w / SLICES;
+    const amp = Math.min(1, elapsed * 4.2) * (h * 0.028);
+    const waveFreq = 3.2;
+    const waveSpeed = 6.0;
 
-      const waveAmplitude = Math.min(1, elapsed * 4.2) * 7.5;
-      const waveFreq = 3.4;
-      const waveSpeed = 6.2;
+    ctx.save();
+    dibujarRoundRect(ctx, 0, 0, w, h, squircleRadius);
+    ctx.clip();
 
-      ctx.save();
-      dibujarRoundRect(ctx, 0, 0, w, h, 44);
-      ctx.clip();
+    for (let i = 0; i < SLICES; i++) {
+      const u = i / SLICES;
+      // Anclaje sutil izquierdo (como ondeando en mástil) + doble armónico natural de seda
+      const pinFactor = 0.35 + 0.65 * Math.sin(u * Math.PI * 0.5);
+      const phase = u * Math.PI * waveFreq - elapsed * waveSpeed;
+      const wave1 = Math.sin(phase);
+      const wave2 = Math.cos(u * Math.PI * 2.0 - elapsed * (waveSpeed * 0.62)) * 0.32;
+      const dy = (wave1 + wave2) * amp * pinFactor;
 
-      for (let i = 0; i < SLICES; i++) {
-        const u = i / SLICES;
-        const wave1 = Math.sin(u * Math.PI * waveFreq - elapsed * waveSpeed);
-        const wave2 = Math.cos(u * Math.PI * 2.1 - elapsed * (waveSpeed * 0.65)) * 0.35;
-        const totalWave = (wave1 + wave2) * waveAmplitude;
+      const sx = i * sliceW;
+      const sw = sliceW + 1.2;
+      const dx = i * sliceW;
+      const dw = sliceW + 1.2;
 
-        const sx = i * srcSliceWidth;
-        const sw = srcSliceWidth + 0.5;
-        const dx = i * sliceWidth;
-        const dw = sliceWidth + 0.6;
+      ctx.drawImage(flagCanvas, sx, 0, sw, h, dx, dy, dw, h);
 
-        ctx.drawImage(img, sx, 0, sw, img.naturalHeight, dx, totalWave, dw, h);
-
-        const slope = Math.cos(u * Math.PI * waveFreq - elapsed * waveSpeed);
-        if (slope > 0.14) {
-          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.2, slope * 0.2)})`;
-          ctx.fillRect(dx, 0, dw, h);
-        } else if (slope < -0.14) {
-          ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(0.28, -slope * 0.28)})`;
-          ctx.fillRect(dx, 0, dw, h);
-        }
+      // Iluminación realista 3D en pliegues (brillo especular de seda en crestas y sombra en valles)
+      const slope = Math.cos(phase) * pinFactor;
+      if (slope > 0.06) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.24, slope * 0.24)})`;
+        ctx.fillRect(dx, 0, dw, h);
+      } else if (slope < -0.06) {
+        ctx.fillStyle = `rgba(0, 6, 20, ${Math.min(0.32, -slope * 0.32)})`;
+        ctx.fillRect(dx, 0, dw, h);
       }
-      ctx.restore();
-    } else {
-      if (fallbackImg) fallbackImg.style.display = "block";
     }
+
+    // Reflejo diagonal sutil superior y bisel interior para acabado nítido premium
+    const sheen = ctx.createLinearGradient(0, 0, w * 0.85, h * 0.85);
+    sheen.addColorStop(0, "rgba(255, 255, 255, 0.14)");
+    sheen.addColorStop(0.35, "rgba(255, 255, 255, 0.02)");
+    sheen.addColorStop(0.7, "rgba(0, 0, 0, 0)");
+    sheen.addColorStop(1, "rgba(0, 0, 0, 0.16)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.restore();
+
+    // Borde sutil translúcido que enmarca la bandera con máxima nitidez
+    ctx.save();
+    dibujarRoundRect(ctx, 1, 1, w - 2, h - 2, squircleRadius);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.lineWidth = Math.max(1.5, dpr);
+    ctx.stroke();
+    ctx.restore();
 
     if (!cerrada) {
       animFrameId = requestAnimationFrame(renderWave);
@@ -2034,18 +2167,9 @@ function iniciarSplashScreen() {
   splashEl.addEventListener("click", finalizarSplash, { once: true });
   splashEl.addEventListener("touchstart", finalizarSplash, { passive: true, once: true });
 
-  img.onload = () => {
-    if (fallbackImg) fallbackImg.style.display = "none";
-    if (!animFrameId && !cerrada) {
-      animFrameId = requestAnimationFrame(renderWave);
-    }
-  };
+  // Arrancar al milisegundo 0 sin esperar descarga de ninguna imagen externa
+  animFrameId = requestAnimationFrame(renderWave);
 
-  if (img.complete && img.naturalWidth > 0) {
-    animFrameId = requestAnimationFrame(renderWave);
-  }
-
-  // Programar desvanecimiento automático suave en el intervalo solicitado (1.45s)
   setTimeout(finalizarSplash, DURATION_MS);
 }
 
@@ -2083,7 +2207,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v41"
+  appVersion: "v42"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
