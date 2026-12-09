@@ -2169,7 +2169,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v45"
+  appVersion: "v46"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -2320,7 +2320,12 @@ async function detectarCaracteristicasTecnicas(platform) {
         const verClean = hints.platformVersion.trim().replace(/(?:\.0)+$/, "");
         if (platform === "Android" && verClean) {
           osVersion = `Android ${verClean}`;
-        } else if ((platform === "Windows" || platform === "Mac" || platform === "Linux") && verClean) {
+        } else if (platform === "Windows" && verClean) {
+          const major = parseInt(verClean.split(".")[0], 10);
+          if (!isNaN(major)) {
+            osVersion = major >= 13 ? "Windows 11" : (major >= 1 ? "Windows 10" : "Windows");
+          }
+        } else if ((platform === "Mac" || platform === "Linux") && verClean) {
           osVersion = `${platform} ${verClean}`;
         }
       }
@@ -2415,6 +2420,10 @@ function esBotOEntornoAutomatizado() {
 
 async function sincronizarDispositivoEnFirestore(forzar = false) {
   if (typeof navigator.onLine === "boolean" && !navigator.onLine) return;
+  const host = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : "";
+  if (!host || host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".local")) {
+    return;
+  }
   if (esBotOEntornoAutomatizado()) return;
   try {
     const { isInstalled, installType, platform } = detectarEstadoInstalacionDispositivo();

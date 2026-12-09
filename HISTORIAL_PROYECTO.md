@@ -1289,3 +1289,25 @@ Al revisar las 3 propuestas visuales para mejorar el aspecto de la bandera de ca
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` con mensaje `feat(splash): rediseno bandera real 3D de seda libre sin caja cuadrada v45`.
+
+
+---
+
+## 55. Exclusión de Entornos Locales (`localhost` / `127.0.0.1`) y Mapeo de Windows 11 en Telemetría (`v46`) (09/12/2026)
+
+### Requerimiento del Usuario
+Al detectar su propio registro de pruebas desde la PC (`707c1120…`, Windows 19 / Edge) en el panel de dispositivos instalados, el usuario solicitó eliminar ese registro de Firebase y evitar que las pruebas locales se vuelvan a contabilizar:
+> *"yo soy el de la pc"* → *"ok procede"*
+
+### Solución Implementada
+1. **Exclusión de entornos locales (`app.js`)**:
+   - Añadido bloqueo al inicio de `sincronizarDispositivoEnFirestore()` cuando `hostname` está vacío o corresponde a `localhost`, `127.0.0.1`, `::1` o `.local`, evitando registrar pruebas de desarrollo.
+2. **Mapeo limpio de versión de Windows (`app.js`)**:
+   - Interpretado correctamente `hints.platformVersion` en `detectarCaracteristicasTecnicas()`: versión mayor `>= 13` → `"Windows 11"`, `>= 1` → `"Windows 10"`.
+3. **Limpieza puntual en Firebase (`tasa-venezuela-2026`)**:
+   - Eliminado exclusivamente el documento `devices/707c1120-e156-4846-b6e9-33013928e8e8` (PC de pruebas), conservando intactos todos los teléfonos reales instalados (`16` Android) y el visitante móvil en navegador.
+4. **Versión de Cache PWA (`index.html`, `sw.js`)**:
+   - Incrementada a `tasavenezuela-cache-v46` (`?v=46`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `fix(analytics): excluir entornos locales localhost y mapear Windows 11 v46`.
