@@ -1246,3 +1246,26 @@ Al auditar los registros de visitantes web en Firebase se detectaron 62 registro
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `fix(analytics): filtro anti-bots y limpieza de registros automatizados v43`.
+
+
+---
+
+## 53. Registro y Visualización de Características Técnicas de Dispositivos (`v44`) (09/12/2026)
+
+### Requerimiento del Usuario
+Tras conocer la cantidad de dispositivos reales registrados, el usuario solicitó capturar y visualizar sus características técnicas (modelo, versión del sistema, pantalla, navegador y tema):
+> *"sabes las caracteristicas de eso de esos dispositivos?"* → *"ok hazlo"*
+
+### Solución Implementada
+1. **Reglas de Firestore retrocompatibles (`firestore.rules`)**:
+   - Actualizada la validación de `/devices/{deviceId}` para aceptar tanto el esquema base de 7 campos (`v39`–`v43`) como los 6 campos técnicos opcionales de `v44+` (`deviceModel`, `osVersion`, `screenSize`, `browser`, `theme`, `timeZone`), desplegada en `tasa-venezuela-2026`.
+2. **Detección técnica vía Client Hints y fallback User-Agent (`app.js`)**:
+   - Añadida `detectarCaracteristicasTecnicas(platform)` utilizando `navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion"])` para leer el modelo real del teléfono (superando la congelación `"K"` de Chrome Android) y versión de Android/iOS, junto con resolución de pantalla, navegador, tema activo y zona horaria.
+3. **Listado detallado en Panel Privado Móvil y Script Local (`index.html`, `styles.css`, `app.js`, `ver_dispositivos.py`)**:
+   - Añadida sección desplazable `#admin-devices-list` dentro del panel oculto móvil mostrando modelo, versión de app, sistema, pantalla, navegador y preferencia de tema de cada dispositivo instalado (construcción segura del DOM).
+   - Actualizado `ver_dispositivos.py` para mostrar el desglose de tema oscuro/claro y el detalle técnico por equipo.
+4. **Versión de Cache PWA (`index.html`, `sw.js`)**:
+   - Incrementada a `tasavenezuela-cache-v44` (`?v=44`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(analytics): registrar y mostrar caracteristicas tecnicas de dispositivos v44`.

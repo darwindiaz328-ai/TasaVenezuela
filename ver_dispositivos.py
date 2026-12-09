@@ -71,6 +71,12 @@ def listar_dispositivos(project_id):
                 "appVersion": extraer_valor_campo(fields.get("appVersion")) or "-",
                 "firstSeen": extraer_valor_campo(fields.get("firstSeen")) or "",
                 "lastSeen": extraer_valor_campo(fields.get("lastSeen")) or "",
+                "deviceModel": extraer_valor_campo(fields.get("deviceModel")) or "",
+                "osVersion": extraer_valor_campo(fields.get("osVersion")) or "",
+                "screenSize": extraer_valor_campo(fields.get("screenSize")) or "",
+                "browser": extraer_valor_campo(fields.get("browser")) or "",
+                "theme": extraer_valor_campo(fields.get("theme")) or "",
+                "timeZone": extraer_valor_campo(fields.get("timeZone")) or "",
             })
 
         page_token = data.get("nextPageToken", "")
@@ -126,28 +132,38 @@ def main():
         if edad <= timedelta(days=30):
             act_30d += 1
 
-    print("=" * 62)
+    tema_oscuro = sum(1 for d in instalados if d["theme"] == "dark")
+    tema_claro = sum(1 for d in instalados if d["theme"] == "light")
+
+    print("=" * 68)
     print("  REPORTE DE DISPOSITIVOS ÚNICOS — TASAVENEZUELA")
-    print("=" * 62)
+    print("=" * 68)
     print(f"  Dispositivos con la App / APK instalada : {len(instalados)}")
     print(f"    • Android (APK / PWA)                 : {android_inst}")
     print(f"    • iPhone / iPad                       : {ios_inst}")
     print(f"    • PC / Otros                          : {otros_inst}")
-    print("-" * 62)
+    if tema_oscuro or tema_claro:
+        print(f"    • Preferencia de tema (v44+)          : {tema_oscuro} oscuro | {tema_claro} claro")
+    print("-" * 68)
     print(f"  Instalados activos últimas 24 horas     : {act_24h}")
     print(f"  Instalados activos últimos 7 días       : {act_7d}")
     print(f"  Instalados activos últimos 30 días      : {act_30d}")
-    print("-" * 62)
+    print("-" * 68)
     print(f"  Visitantes solo navegador (sin instalar): {len(solo_web)}")
     print(f"  Total general de dispositivos únicos    : {len(dispositivos)}")
-    print("=" * 62)
+    print("=" * 68)
 
     if instalados:
-        recientes = sorted(instalados, key=lambda x: x["lastSeen"], reverse=True)[:10]
-        print("\nÚltimos dispositivos instalados activos:")
+        recientes = sorted(instalados, key=lambda x: x["lastSeen"], reverse=True)[:25]
+        print("\nDispositivos instalados (detalle técnico):")
         for idx, d in enumerate(recientes, 1):
             uid_corto = d["deviceId"][:8]
-            print(f"  {idx}. [{uid_corto}…] {d['platform']} ({d['installType']}) | {d['appVersion']} | Última vez: {fmt_vet(d['lastSeen'])}")
+            modelo = d["deviceModel"] if d["deviceModel"] and d["deviceModel"] != "No reportado" else d["platform"]
+            os_txt = d["osVersion"] or d["platform"]
+            pant = d["screenSize"] or "-"
+            nav = d["browser"] or d["installType"]
+            tema_txt = "Claro" if d["theme"] == "light" else ("Oscuro" if d["theme"] == "dark" else "-")
+            print(f"  {idx:2d}. [{uid_corto}…] {modelo} | {os_txt} | {pant} | {nav} | Tema: {tema_txt} | {d['appVersion']} | {fmt_vet(d['lastSeen'])}")
 
     if "--pin" in sys.argv:
         print(f"\n🔐 PIN del panel privado en la app (5 toques en el logo): {creds['pin']}")

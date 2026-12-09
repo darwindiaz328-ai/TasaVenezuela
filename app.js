@@ -2207,7 +2207,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v43"
+  appVersion: "v44"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -2339,6 +2339,102 @@ function detectarEstadoInstalacionDispositivo() {
   return { isInstalled: isInstalledNow, installType, platform };
 }
 
+async function detectarCaracteristicasTecnicas(platform) {
+  const ua = navigator.userAgent || "";
+  let deviceModel = "";
+  let osVersion = "";
+
+  // 1. User-Agent Client Hints (necesario en Chrome Android moderno donde UA congela el modelo en "K")
+  try {
+    if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
+      const hints = await navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion"]);
+      if (hints && typeof hints.model === "string") {
+        const cleanModel = hints.model.trim();
+        if (cleanModel && cleanModel.toUpperCase() !== "K") {
+          deviceModel = cleanModel;
+        }
+      }
+      if (hints && typeof hints.platformVersion === "string" && hints.platformVersion.trim()) {
+        const verClean = hints.platformVersion.trim().replace(/(?:\.0)+$/, "");
+        if (platform === "Android" && verClean) {
+          osVersion = `Android ${verClean}`;
+        } else if ((platform === "Windows" || platform === "Mac" || platform === "Linux") && verClean) {
+          osVersion = `${platform} ${verClean}`;
+        }
+      }
+    }
+  } catch (_) {}
+
+  // 2. Fallback por User-Agent si Client Hints no entregó modelo o versión
+  if (!deviceModel) {
+    if (platform === "Android") {
+      const m = ua.match(/Android\s+[^;)]+;\s*([^)]+)\)/i);
+      if (m && m[1]) {
+        const parts = m[1].split(";").map((s) => s.trim()).filter(Boolean);
+        const candidate = parts.find((p) => {
+          const clean = p.replace(/\s+Build\/.*$/i, "").trim();
+          return clean && !/^(U|WV|K|Linux|Mobile|Android.*)$/i.test(clean) && !/^(arm|aarch64)/i.test(clean);
+        });
+        if (candidate) {
+          deviceModel = candidate.replace(/\s+Build\/.*$/i, "").trim();
+        }
+      }
+    } else if (/ipad/i.test(ua)) {
+      deviceModel = "iPad";
+    } else if (/iphone/i.test(ua)) {
+      deviceModel = "iPhone";
+    } else if (platform === "Windows" || platform === "Mac" || platform === "Linux") {
+      deviceModel = "PC";
+    }
+    if (!deviceModel || deviceModel.toUpperCase() === "K") {
+      deviceModel = "No reportado";
+    }
+  }
+
+  if (!osVersion) {
+    if (platform === "Android") {
+      const mOs = ua.match(/Android\s+([\d.]+)/i);
+      osVersion = mOs ? `Android ${mOs[1]}` : "Android";
+    } else if (platform === "iPhone / iPad") {
+      const mIos = ua.match(/(?:iPhone\s+OS|CPU\s+OS|OS)\s+([\d_]+)/i);
+      osVersion = mIos ? `iOS ${mIos[1].replace(/_/g, ".")}` : "iOS";
+    } else {
+      osVersion = platform || "Otro";
+    }
+  }
+
+  // 3. Resolución de pantalla
+  const sw = window.screen && window.screen.width ? Math.round(window.screen.width) : 0;
+  const sh = window.screen && window.screen.height ? Math.round(window.screen.height) : 0;
+  const screenSize = sw > 0 && sh > 0 ? `${sw}x${sh}` : "Desconocida";
+
+  // 4. Navegador
+  let browser = "Otro";
+  if (/SamsungBrowser/i.test(ua)) browser = "Samsung Internet";
+  else if (/EdgA?|Edge/i.test(ua)) browser = "Edge";
+  else if (/OPR|Opera/i.test(ua)) browser = "Opera";
+  else if (/Firefox|FxiOS/i.test(ua)) browser = "Firefox";
+  else if (/;\s*wv\)/i.test(ua)) browser = "WebView";
+  else if (/Chrome|CriOS/i.test(ua)) browser = "Chrome";
+  else if (/Safari/i.test(ua)) browser = "Safari";
+
+  // 5. Tema activo y zona horaria
+  const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  let timeZone = "Desconocida";
+  try {
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Desconocida";
+  } catch (_) {}
+
+  return {
+    deviceModel: String(deviceModel).slice(0, 64),
+    osVersion: String(osVersion).slice(0, 32),
+    screenSize: String(screenSize).slice(0, 24),
+    browser: String(browser).slice(0, 32),
+    theme: String(theme).slice(0, 16),
+    timeZone: String(timeZone).slice(0, 48)
+  };
+}
+
 function esBotOEntornoAutomatizado() {
   try {
     const ua = navigator.userAgent || "";
@@ -2392,6 +2488,7 @@ async function sincronizarDispositivoEnFirestore(forzar = false) {
       return;
     }
 
+    const specs = await detectarCaracteristicasTecnicas(platform);
     const endpoint = `https://firestore.googleapis.com/v1/projects/${FB_DEVICE_CONFIG.projectId}/databases/(default)/documents/devices/${deviceId}`;
     const payload = {
       fields: {
@@ -2401,7 +2498,13 @@ async function sincronizarDispositivoEnFirestore(forzar = false) {
         platform: { stringValue: platform },
         appVersion: { stringValue: FB_DEVICE_CONFIG.appVersion },
         firstSeen: { stringValue: firstSeen },
-        lastSeen: { stringValue: ahoraIso }
+        lastSeen: { stringValue: ahoraIso },
+        deviceModel: { stringValue: specs.deviceModel },
+        osVersion: { stringValue: specs.osVersion },
+        screenSize: { stringValue: specs.screenSize },
+        browser: { stringValue: specs.browser },
+        theme: { stringValue: specs.theme },
+        timeZone: { stringValue: specs.timeZone }
       }
     };
 
@@ -2557,7 +2660,13 @@ function configurarPanelPrivadoDispositivos() {
         docs.push({
           isInstalled: Boolean(f.isInstalled && f.isInstalled.booleanValue),
           platform: (f.platform && f.platform.stringValue) || "Otro",
-          lastSeen: (f.lastSeen && f.lastSeen.stringValue) || ""
+          appVersion: (f.appVersion && f.appVersion.stringValue) || "--",
+          lastSeen: (f.lastSeen && f.lastSeen.stringValue) || "",
+          deviceModel: (f.deviceModel && f.deviceModel.stringValue) || "",
+          osVersion: (f.osVersion && f.osVersion.stringValue) || "",
+          screenSize: (f.screenSize && f.screenSize.stringValue) || "",
+          browser: (f.browser && f.browser.stringValue) || "",
+          theme: (f.theme && f.theme.stringValue) || ""
         });
       });
       pageToken = data.nextPageToken || "";
@@ -2595,6 +2704,58 @@ function configurarPanelPrivadoDispositivos() {
     setTxt("stat-active-7d", act7d);
     setTxt("stat-active-30d", act30d);
     setTxt("stat-web-only", soloWeb);
+
+    // Renderizar detalle técnico de equipos instalados (construcción DOM segura)
+    const listEl = document.getElementById("admin-devices-list");
+    if (listEl) {
+      listEl.textContent = "";
+      const ordenados = [...instalados].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
+      if (ordenados.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "admin-device-meta";
+        empty.style.textAlign = "center";
+        empty.style.padding = "8px";
+        empty.textContent = "Aún no hay equipos instalados registrados.";
+        listEl.appendChild(empty);
+      } else {
+        ordenados.forEach((d) => {
+          const item = document.createElement("div");
+          item.className = "admin-device-item";
+
+          const top = document.createElement("div");
+          top.className = "admin-device-top";
+
+          const modelSpan = document.createElement("span");
+          modelSpan.className = "admin-device-model";
+          const modeloTexto = d.deviceModel && d.deviceModel !== "No reportado" ? d.deviceModel : d.platform;
+          modelSpan.textContent = modeloTexto;
+
+          const verSpan = document.createElement("span");
+          verSpan.className = "admin-device-ver";
+          verSpan.textContent = d.appVersion;
+
+          top.appendChild(modelSpan);
+          top.appendChild(verSpan);
+
+          const meta = document.createElement("div");
+          meta.className = "admin-device-meta";
+          if (d.osVersion || d.screenSize || d.browser) {
+            const partes = [];
+            if (d.osVersion) partes.push(d.osVersion);
+            if (d.screenSize) partes.push(d.screenSize);
+            if (d.browser) partes.push(d.browser);
+            if (d.theme) partes.push(d.theme === "light" ? "Tema claro" : "Tema oscuro");
+            meta.textContent = partes.join(" • ");
+          } else {
+            meta.textContent = "Esperando actualización a v44";
+          }
+
+          item.appendChild(top);
+          item.appendChild(meta);
+          listEl.appendChild(item);
+        });
+      }
+    }
   }
 
   if (btnLogin) btnLogin.addEventListener("click", iniciarSesionConPin);

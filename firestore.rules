@@ -12,8 +12,9 @@ service cloud.firestore {
       allow read: if true;
 
       // Cada dispositivo solo puede crear o actualizar un UUID v4 válido con esquema estricto, sin poder borrar
+      // Retrocompatible con versiones v39-v43 (7 campos base) y v44+ (con características técnicas)
       allow create, update: if deviceId.matches('^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')
-                            && request.resource.data.keys().hasOnly([
+                            && request.resource.data.keys().hasAll([
                               'deviceId',
                               'isInstalled',
                               'installType',
@@ -21,6 +22,21 @@ service cloud.firestore {
                               'appVersion',
                               'firstSeen',
                               'lastSeen'
+                            ])
+                            && request.resource.data.keys().hasOnly([
+                              'deviceId',
+                              'isInstalled',
+                              'installType',
+                              'platform',
+                              'appVersion',
+                              'firstSeen',
+                              'lastSeen',
+                              'deviceModel',
+                              'osVersion',
+                              'screenSize',
+                              'browser',
+                              'theme',
+                              'timeZone'
                             ])
                             && request.resource.data.deviceId == deviceId
                             && request.resource.data.isInstalled is bool
@@ -33,7 +49,13 @@ service cloud.firestore {
                             && request.resource.data.firstSeen is string
                             && request.resource.data.firstSeen.size() <= 40
                             && request.resource.data.lastSeen is string
-                            && request.resource.data.lastSeen.size() <= 40;
+                            && request.resource.data.lastSeen.size() <= 40
+                            && (!('deviceModel' in request.resource.data) || (request.resource.data.deviceModel is string && request.resource.data.deviceModel.size() <= 64))
+                            && (!('osVersion' in request.resource.data) || (request.resource.data.osVersion is string && request.resource.data.osVersion.size() <= 32))
+                            && (!('screenSize' in request.resource.data) || (request.resource.data.screenSize is string && request.resource.data.screenSize.size() <= 24))
+                            && (!('browser' in request.resource.data) || (request.resource.data.browser is string && request.resource.data.browser.size() <= 32))
+                            && (!('theme' in request.resource.data) || (request.resource.data.theme is string && request.resource.data.theme.size() <= 16))
+                            && (!('timeZone' in request.resource.data) || (request.resource.data.timeZone is string && request.resource.data.timeZone.size() <= 48));
 
       allow delete: if false;
     }
