@@ -2541,16 +2541,16 @@ body {
   max-width: 460px;
   width: 100%;
   min-height: 100dvh;
-  padding: max(6px, env(safe-area-inset-top)) 12px calc(68px + env(safe-area-inset-bottom));
-  gap: 6px;
+  padding: max(4px, env(safe-area-inset-top)) 11px calc(58px + env(safe-area-inset-bottom));
+  gap: 5px;
   justify-content: flex-start;
 }
 
 .app-main {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  flex: 1;
+  gap: 5px;
+  flex: none;
 }
 
 /* Header v47: Logo tricolor a la izquierda, iconos outline a la derecha */
@@ -2741,14 +2741,14 @@ body {
 .tab-view {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   flex: none;
 }
 
 .rates-grid {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   flex: none;
 }
 
@@ -2795,9 +2795,9 @@ body {
   min-height: auto !important;
   background: linear-gradient(132deg, rgba(16, 36, 74, 0.94) 0%, rgba(18, 29, 52, 0.92) 54%, rgba(62, 52, 26, 0.85) 100%) !important;
   border: 1px solid rgba(147, 197, 253, 0.28) !important;
-  border-radius: 16px !important;
-  padding: 10px 13px 9px !important;
-  gap: 6px !important;
+  border-radius: 15px !important;
+  padding: 8px 12px 7px !important;
+  gap: 4px !important;
 }
 
 #card-dolar.hero-bcv-card .card-header {
@@ -2876,10 +2876,10 @@ body {
 }
 
 .hero-bcv-card .rate-value {
-  font-size: 1.82rem !important;
+  font-size: 1.68rem !important;
   font-weight: 800;
   letter-spacing: -0.025em;
-  line-height: 1.04;
+  line-height: 1.02;
 }
 
 .rate-unit-ves {
@@ -2915,9 +2915,9 @@ body {
 #card-dolar.hero-bcv-card .hero-sparkline,
 .hero-sparkline {
   width: 100% !important;
-  max-width: 148px;
+  max-width: 144px;
   justify-self: end;
-  height: 46px !important;
+  height: 38px !important;
   display: block;
 }
 
@@ -2927,14 +2927,14 @@ body {
   align-items: center;
   justify-content: flex-start;
   gap: 6px;
-  padding: 5px 9px;
+  padding: 4px 8px;
   margin-top: 0;
   background: rgba(5, 10, 22, 0.44);
   border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 9px;
-  font-size: 0.75rem;
+  border-radius: 8px;
+  font-size: 0.72rem;
   font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.25;
   color: #f1f5f9;
   position: relative;
   z-index: 2;
@@ -2965,9 +2965,9 @@ body {
 }
 
 .duo-card {
-  padding: 9px 10px 8px !important;
-  gap: 3px !important;
-  border-radius: 16px !important;
+  padding: 7px 9px 6px !important;
+  gap: 2px !important;
+  border-radius: 15px !important;
   cursor: pointer;
 }
 
@@ -3034,8 +3034,8 @@ body {
 
 .duo-sparkline {
   width: 100% !important;
-  height: 22px !important;
-  margin: 2px 0 1px;
+  height: 18px !important;
+  margin: 1px 0;
   display: block;
 }
 
@@ -3053,9 +3053,9 @@ body {
 .spread-card {
   background: linear-gradient(132deg, rgba(44, 34, 21, 0.94) 0%, rgba(25, 23, 33, 0.96) 52%, rgba(56, 41, 20, 0.9) 100%) !important;
   border: 1px solid rgba(245, 158, 11, 0.34) !important;
-  border-radius: 16px !important;
-  padding: 9px 12px 9px !important;
-  gap: 6px !important;
+  border-radius: 15px !important;
+  padding: 7px 11px 7px !important;
+  gap: 5px !important;
   cursor: pointer;
 }
 
@@ -3074,7 +3074,7 @@ body {
 .spread-left-col {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
   flex: 1;
 }
@@ -3140,7 +3140,7 @@ body {
 
 .spread-gauge-wrap {
   position: relative;
-  width: 118px;
+  width: 110px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -3148,8 +3148,8 @@ body {
 }
 
 .spread-gauge-svg {
-  width: 118px;
-  height: 64px;
+  width: 110px;
+  height: 56px;
   display: block;
   overflow: visible;
 }
@@ -3160,7 +3160,7 @@ body {
 
 .spread-gauge-center {
   position: absolute;
-  top: 29px;
+  top: 25px;
   left: 0;
   right: 0;
   display: flex;
@@ -3200,12 +3200,12 @@ body {
 .spread-insight-pill {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   background: rgba(0, 0, 0, 0.28);
   border: 1px solid rgba(245, 158, 11, 0.24);
-  border-radius: 9px;
-  padding: 5px 9px;
-  font-size: 0.71rem;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.69rem;
   color: #e2e8f0;
 }
 
@@ -3227,11 +3227,11 @@ body {
 .calculator-card {
   background: rgba(15, 23, 42, 0.88) !important;
   border: 1px solid rgba(148, 163, 184, 0.18) !important;
-  border-radius: 16px !important;
-  padding: 10px 12px !important;
+  border-radius: 15px !important;
+  padding: 8px 11px !important;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
 
 [data-theme="light"] .calculator-card {
@@ -3326,12 +3326,12 @@ body {
 
 .calc-quick-bar .btn-calc-op {
   width: 100%;
-  height: 30px;
+  height: 27px;
   border-radius: 8px;
   background: rgba(30, 41, 59, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.22);
   color: var(--text-main);
-  font-size: 0.96rem;
+  font-size: 0.92rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -3439,14 +3439,14 @@ body {
 .calculator-rows {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .calc-row {
   display: grid;
-  grid-template-columns: minmax(112px, 0.9fr) 14px minmax(0, 1.25fr);
+  grid-template-columns: minmax(110px, 0.9fr) 12px minmax(0, 1.25fr);
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .calc-curr-pill {
@@ -3456,8 +3456,8 @@ body {
   gap: 6px !important;
   background: rgba(24, 34, 56, 0.82);
   border: 1px solid rgba(148, 163, 184, 0.16);
-  border-radius: 9px;
-  padding: 5px 8px;
+  border-radius: 8px;
+  padding: 4px 7px;
   margin: 0 !important;
   min-width: 0;
   overflow: hidden;
@@ -3515,10 +3515,10 @@ body {
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
-  padding: 5px 4px 5px 0 !important;
+  padding: 4px 4px 4px 0 !important;
   color: var(--text-main);
   font-family: var(--font-sans);
-  font-size: 0.92rem !important;
+  font-size: 0.88rem !important;
   font-weight: 700;
 }
 
@@ -3993,16 +3993,16 @@ body {
 /* Barra de Navegación Inferior Flotante */
 .bottom-nav {
   position: fixed;
-  bottom: max(6px, env(safe-area-inset-bottom));
+  bottom: max(4px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  width: min(calc(100% - 20px), 440px);
+  width: min(calc(100% - 18px), 440px);
   background: rgba(12, 19, 36, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: 22px;
-  padding: 4px 6px;
+  border-radius: 20px;
+  padding: 3px 6px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 2px;
@@ -4019,22 +4019,22 @@ body {
 .bottom-nav-item {
   background: transparent;
   border: none;
-  border-radius: 16px;
-  padding: 4px 2px;
+  border-radius: 14px;
+  padding: 3px 2px;
   color: var(--text-dim);
   font-family: var(--font-sans);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
   cursor: pointer;
   transition: all 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .bottom-nav-item i {
-  font-size: 1.05rem;
+  font-size: 0.96rem;
 }
 
 .bottom-nav-item span {
@@ -4063,7 +4063,5 @@ body {
 }
 
 .app-footer {
-  padding: 2px 0 4px;
-  text-align: center;
-  font-size: 0.68rem;
+  display: none;
 }

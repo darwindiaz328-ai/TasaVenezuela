@@ -1385,3 +1385,22 @@ El usuario solicitó eliminar los botones de montos rápidos (`$10`, `$50`, `$10
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): eliminar montos rapidos de la calculadora y ampliar barra de operadores v49`.
+
+
+---
+
+## 59. Eliminación de Espacio Negro Inferior y Ajuste a Pantalla Única Sin Scroll (`v50`) (15/12/2026)
+
+### Requerimiento del Usuario
+El usuario compartió una captura móvil señalando el espacio negro sobrante encima de la barra inferior y pidió ajustarlo para eliminar el scroll en la pantalla principal.
+
+### Solución Implementada
+1. **Eliminación de espacio muerto inferior (`styles.css`)**:
+   - Retirado `flex: 1` de `.app-main`, ocultado `.app-footer` en la vista principal y ajustado `padding-bottom` de `.app-container` a `calc(58px + env(safe-area-inset-bottom))` para coincidir exactamente con el alto de `.bottom-nav`.
+2. **Ajuste fino de alturas en `#view-inicio` (`styles.css`)**:
+   - Reducidos `gap` globales a `5–6px` y ajustados proporcionalmente los paddings y alturas de sparklines, velocímetro de Brecha, Calculadora y barra inferior flotante (~125px ahorrados en total) para encajar todo en una sola pantalla móvil sin desplazamiento.
+3. **Versión de Cache PWA (`index.html`, `sw.js`, `app.js`)**:
+   - Incrementada a `tasavenezuela-cache-v50` (`?v=50`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): eliminar espacio negro inferior y ajustar pantalla unica sin scroll v50`.
