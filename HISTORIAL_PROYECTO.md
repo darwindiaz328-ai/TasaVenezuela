@@ -1336,3 +1336,34 @@ El usuario compartió una maqueta visual de referencia estilo fintech premium y 
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): rediseno fintech integral multi-vista, velocimetro brecha y barra inferior v47`.
+
+
+---
+
+## 57. Corrección de Legibilidad y Especificidad CSS en el Módulo Dólar Oficial BCV (`v48`) (15/12/2026)
+
+### Requerimiento del Usuario
+El usuario reportó que el texto inferior del módulo **Dólar Oficial BCV** (`Última fijación BCV • DD/MM | Mín: ... | Máx: ...`) no se lograba leer correctamente y solicitó revisarlo y corregirlo.
+
+### Diagnóstico / Causa Raíz
+1. **Conflicto de especificidad CSS por selector de ID heredado (`#card-dolar`)**: Reglas antiguas (`v34`/`v36`) en `styles.css` usaban el selector `#card-dolar` (especificidad mayor a `.hero-bcv-card`), imponiendo `display: flex` en `.hero-content-grid` (en conflicto con `width: 100% !important` en `.hero-sparkline`) y manteniendo un pseudo-elemento duplicado `#card-dolar::after` con un segundo símbolo `$`.
+2. **Bajo contraste y tamaño reducido en `.hero-card-footer`**: El pie de tarjeta usaba `font-size: 0.72rem` y `color: var(--text-dim)` directamente sobre el extremo dorado/ámbar del degradado y la marca de agua `.watermark-usd`, dificultando la lectura en pantallas móviles.
+
+### Solución Implementada
+1. **Resolución de especificidad y limpieza visual (`styles.css`)**:
+   - Desactivados los pseudo-elementos heredados `::after` en `#card-dolar.hero-bcv-card`, `#card-euro.duo-euro-card`, `#card-binance.duo-usdt-card` y `#card-brecha.brecha-card`.
+   - Reforzado `#card-dolar.hero-bcv-card` y `#card-dolar.hero-bcv-card .hero-content-grid` (`display: grid !important`) y reubicada `.watermark-usd` detrás del mini-gráfico superior (`top: 40px`) para que nunca se superponga al pie de tarjeta.
+2. **Pie de tarjeta simplificado y de alto contraste (`.hero-card-footer` en `index.html`, `styles.css`, `app.js`)**:
+   - Eliminados los montos `Mín` y `Máx` (y su separador) del pie del módulo **Dólar Oficial BCV** a solicitud del usuario, dejando únicamente `Última fijación BCV • DD/MM`.
+   - Incorporada una banda translúcida oscura (`rgba(5, 10, 22, 0.44)`) con borde sutil y esquinas redondeadas (`10px`), texto ampliado a `0.78rem` y alto contraste (`#e2e8f0` en modo oscuro y `#1e293b` en modo claro `[data-theme="light"]`).
+3. **Compactación vertical para reducir el scroll en móvil (`styles.css`)**:
+   - Reducidos armónicamente los espaciados verticales (`gap` a `6–7px`), paddings de encabezado, píldoras, tarjetas (`Dólar BCV`, `Euro/USDT`, `Brecha Cambiaria`) y barra inferior flotante.
+   - Agrupada la barra de chips rápidos y operadores de la Calculadora en una sola fila desplazable horizontalmente (`flex-wrap: nowrap`) junto a filas más compactas (`VES`, `USD`, `EUR`, `USDT`), ahorrando ~210px de altura vertical total sin perder legibilidad ni ergonomía táctil.
+4. **Animación y estado activo en botones de operadores de la Calculadora (`app.js`, `styles.css`)**:
+   - Añadido efecto de rebote y onda luminosa (`calcOpPop` / `calcEqFlash`) + vibración táctil ligera al tocar `+`, `−`, `×`, `÷` e `=`.
+   - Estado seleccionado persistente (`.op-selected` con degradado azul-celeste brillante y pulso `calcOpGlowPulse`) sincronizado con el operador activo en pantalla y limpiado automáticamente al resolver (`=`), perder foco o presionar `Limpiar`.
+5. **Versión de Cache PWA (`index.html`, `sw.js`, `app.js`)**:
+   - Incrementada a `tasavenezuela-cache-v48` (`?v=48`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): corregir legibilidad BCV, quitar Min/Max, compactar scroll y animar operadores calculadora v48`.

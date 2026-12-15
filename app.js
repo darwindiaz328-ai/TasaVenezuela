@@ -638,19 +638,6 @@ function updateUI(fechaMostrar) {
   if (elDescDolar) elDescDolar.textContent = cortaDM ? `Última fijación BCV • ${cortaDM}` : "Última fijación BCV";
   if (elDescEuro) elDescEuro.textContent = cortaDM ? `BCV ${cortaDM}` : "Tasa oficial BCV";
 
-  const elHeroMinMax = document.getElementById("hero-min-max");
-  if (elHeroMinMax) {
-    const ult7 = Object.keys(historialCompleto)
-      .filter((f) => f <= (fechaMostrar || "9999-12-31"))
-      .sort((a, b) => a.localeCompare(b))
-      .slice(-7)
-      .map((f) => Number(historialCompleto[f]?.USD || historialCompleto[f]?.USD_BCV || 0))
-      .filter((v) => v > 0);
-    if (ult7.length > 0) {
-      elHeroMinMax.textContent = `Mín: ${formatearNumero(Math.min(...ult7))} | Máx: ${formatearNumero(Math.max(...ult7))}`;
-    }
-  }
-
   // Actualizar indicador de última actualización respetando el modo offline
   actualizarEstadoOfflineUI();
 
@@ -868,8 +855,42 @@ function actualizarBadgeExpresion(inputEl, resultado) {
   }
 }
 
+function marcarOperadorActivo(opActivo) {
+  document.querySelectorAll(".btn-calc-op[data-op]").forEach((btn) => {
+    const op = btn.getAttribute("data-op");
+    if (op === "=") return;
+    const activo = Boolean(opActivo) && op === opActivo;
+    btn.classList.toggle("op-selected", activo);
+    btn.setAttribute("aria-pressed", activo ? "true" : "false");
+  });
+}
+
+function sincronizarOperadorDesdeTexto(texto) {
+  const norm = normalizarOperadoresExpresion(String(texto || "").trim());
+  const matches = norm.match(/[+\-*/]/g);
+  if (!matches || matches.length === 0) {
+    marcarOperadorActivo(null);
+    return;
+  }
+  marcarOperadorActivo(matches[matches.length - 1]);
+}
+
+function animarPulsacionOperador(btnOp) {
+  if (!btnOp) return;
+  btnOp.classList.remove("op-pressed");
+  void btnOp.offsetWidth;
+  btnOp.classList.add("op-pressed");
+  if (navigator.vibrate) {
+    try { navigator.vibrate(12); } catch (_) {}
+  }
+  window.setTimeout(() => {
+    btnOp.classList.remove("op-pressed");
+  }, 340);
+}
+
 function limpiarBadgesExpresion() {
   document.querySelectorAll(".calc-expr-badge").forEach((b) => b.remove());
+  marcarOperadorActivo(null);
 }
 
 function configurarCalculadora() {
@@ -905,6 +926,7 @@ function configurarCalculadora() {
 
     input.addEventListener("input", (e) => {
       ultimoInputActivo = e.target;
+      sincronizarOperadorDesdeTexto(e.target.value);
     });
 
     input.addEventListener("keydown", (e) => {
@@ -920,6 +942,7 @@ function configurarCalculadora() {
         e.target.value = formatearNumero(val);
       }
       actualizarBadgeExpresion(e.target, val);
+      marcarOperadorActivo(null);
     });
   });
 
@@ -936,21 +959,25 @@ function configurarCalculadora() {
       if (!targetInput) return;
 
       const op = btnOp.getAttribute("data-op");
+      animarPulsacionOperador(btnOp);
       if (op === "=") {
         const val = parsearNumero(targetInput.value);
         if (targetInput.value.trim() !== "") {
           targetInput.value = formatearNumero(val);
         }
         actualizarBadgeExpresion(targetInput, val);
+        marcarOperadorActivo(null);
         targetInput.dispatchEvent(new Event("input"));
       } else if (op) {
         const current = targetInput.value.trim();
         if (!current) {
+          marcarOperadorActivo(op);
           targetInput.focus();
           return;
         }
         const cleaned = normalizarOperadoresExpresion(current).replace(/[+\-*/]+$/, "");
         targetInput.value = `${cleaned}${op}`;
+        marcarOperadorActivo(op);
         targetInput.dispatchEvent(new Event("input"));
       }
 
@@ -2235,7 +2262,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v47"
+  appVersion: "v48"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
