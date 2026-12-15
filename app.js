@@ -2262,7 +2262,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v48"
+  appVersion: "v49"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -2909,20 +2909,7 @@ function configurarNavegacionV47() {
     });
   });
 
-  // 1. Chips de montos rápidos en la Calculadora Multidivisa ($10, $50, $100, Bs. 500, Bs. 1.000)
-  document.querySelectorAll(".btn-quick-amt[data-quick-curr]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const curr = btn.getAttribute("data-quick-curr");
-      const val = Number(btn.getAttribute("data-quick-val") || "0");
-      const inputEl = curr === "ves" ? document.getElementById("input-ves") : document.getElementById("input-usd");
-      if (!inputEl || !val) return;
-      inputEl.value = formatearNumero(val);
-      inputEl.dispatchEvent(new Event("input"));
-      if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
-    });
-  });
-
-  // 2. Vista de Gráficos Completos (7D / 30D / 90D / Todo + Touch Scrubbing)
+  // 1. Vista de Gráficos Completos (7D / 30D / 90D / Todo + Touch Scrubbing)
   const fullSeriesCfg = {
     "card-dolar": { titulo: "Evolución Dólar BCV", color: "#38bdf8", sufijo: "Bs.", getVal: (d) => Number(d?.USD || d?.USD_BCV || 0) },
     "card-euro": { titulo: "Evolución Euro BCV", color: "#818cf8", sufijo: "Bs.", getVal: (d) => Number(d?.EUR || d?.EUR_BCV || 0) },

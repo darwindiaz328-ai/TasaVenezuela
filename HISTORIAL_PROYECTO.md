@@ -1367,3 +1367,21 @@ El usuario reportó que el texto inferior del módulo **Dólar Oficial BCV** (`�
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): corregir legibilidad BCV, quitar Min/Max, compactar scroll y animar operadores calculadora v48`.
+
+
+---
+
+## 58. Eliminación de Montos Rápidos en la Calculadora Multidivisa (`v49`) (15/12/2026)
+
+### Requerimiento del Usuario
+El usuario solicitó eliminar los botones de montos rápidos (`$10`, `$50`, `$100`, `Bs. 500`, `Bs. 1.000`) de la Calculadora Multidivisa.
+
+### Solución Implementada
+1. **Limpieza de la Calculadora (`index.html`, `app.js`, `styles.css`)**:
+   - Retirado el bloque `.calc-quick-chips` (`$10`, `$50`, `$100`, `Bs. 500`, `Bs. 1.000`) y su listener asociado en `app.js`.
+   - Reorganizados los 5 botones de operadores matemáticos (`+`, `−`, `×`, `÷`, `=`) en una grilla simétrica de 5 columnas iguales (`height: 30px`, `font-size: 0.96rem`) conservando sus animaciones y resaltado activo.
+2. **Versión de Cache PWA (`index.html`, `sw.js`, `app.js`)**:
+   - Incrementada a `tasavenezuela-cache-v49` (`?v=49`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): eliminar montos rapidos de la calculadora y ampliar barra de operadores v49`.

@@ -3318,20 +3318,20 @@ body {
 }
 
 .calc-quick-bar .calc-ops-buttons {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  flex-shrink: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .calc-quick-bar .btn-calc-op {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 100%;
+  height: 30px;
+  border-radius: 8px;
   background: rgba(30, 41, 59, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.22);
   color: var(--text-main);
-  font-size: 0.82rem;
+  font-size: 0.96rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
