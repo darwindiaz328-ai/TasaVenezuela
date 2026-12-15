@@ -1404,3 +1404,21 @@ El usuario compartió una captura móvil señalando el espacio negro sobrante en
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): eliminar espacio negro inferior y ajustar pantalla unica sin scroll v50`.
+
+
+---
+
+## 60. Ajuste Adaptativo de Altura en Calculadora Multidivisa para Llenar la Pantalla (`v51`) (15/12/2026)
+
+### Requerimiento del Usuario
+Tras revisar `v50` en su teléfono (ya sin scroll), el usuario solicitó estirar proporcionalmente el módulo de la **Calculadora Multidivisa** para cubrir el espacio negro restante encima de la barra de navegación inferior.
+
+### Solución Implementada
+1. **Estiramiento fluido de la Calculadora (`styles.css`)**:
+   - Activado `flex: 1` en `.app-main`, `#view-inicio.tab-view.active`, `#view-inicio .calculator-section`, `#view-inicio .calculator-card`, `#view-inicio .calculator-rows` y `#view-inicio .calc-row` (`min-height: 36px`) con `.calc-curr-pill` y `.calc-input-box` al `100%` de alto y botones de operadores en `32px`.
+   - El módulo de la calculadora ahora llena exactamente el espacio disponible hasta la barra inferior `.bottom-nav` en pantallas altas (`20:9`) sin generar scroll ni huecos oscuros.
+2. **Versión de Cache PWA (`index.html`, `sw.js`, `app.js`)**:
+   - Incrementada a `tasavenezuela-cache-v51` (`?v=51`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): estirar modulo calculadora hasta barra inferior sin espacio negro v51`.

@@ -1,10 +1,10 @@
-const CACHE_NAME = 'tasavenezuela-cache-v50';
+const CACHE_NAME = 'tasavenezuela-cache-v51';
 
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=50',
-  './app.js?v=50',
+  './styles.css?v=51',
+  './app.js?v=51',
   './historial.json',
   './manifest.json',
   './favicon.png',
