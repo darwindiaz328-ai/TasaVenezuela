@@ -159,6 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
   configurarGraficoHistorico();
   configurarTema();
   configurarPWA();
+  configurarNavegacionV47();
   inicializarRegistroDispositivoUnico();
   configurarPanelPrivadoDispositivos();
 });
@@ -292,11 +293,14 @@ function actualizarEstadoOfflineUI() {
       txtFechaOffline.textContent = detalle;
     }
 
+    const liveDot = document.getElementById("live-status-dot");
+    if (liveDot) liveDot.classList.add("offline");
+
     if (elLastUpdate) {
       const hora = (lastReceivedUpdateInfo && lastReceivedUpdateInfo.horaTexto)
         ? lastReceivedUpdateInfo.horaTexto
         : "--";
-      elLastUpdate.innerHTML = `<span class="status-offline-pill">Offline</span> ${hora}`;
+      elLastUpdate.innerHTML = `<span class="status-offline-pill">Offline</span> • ${hora}`;
     }
   } else {
     // Ocultar banner cuando hay conexión normal
@@ -304,11 +308,14 @@ function actualizarEstadoOfflineUI() {
       banner.style.display = "none";
     }
 
+    const liveDot = document.getElementById("live-status-dot");
+    if (liveDot) liveDot.classList.remove("offline");
+
     if (elLastUpdate) {
       const hora = (lastReceivedUpdateInfo && lastReceivedUpdateInfo.horaTexto)
         ? lastReceivedUpdateInfo.horaTexto
         : formatearHoraCorta(new Date());
-      elLastUpdate.textContent = `Actualizado ${hora}`;
+      elLastUpdate.textContent = `En vivo • ${hora}`;
     }
   }
 }
@@ -575,9 +582,26 @@ function updateUI(fechaMostrar) {
     const midEscala = maxEscala / 2;
 
     if (elBrechaBar) {
-      // Escala visual dinámica (25% por defecto, se amplía en múltiplos de 10 si la brecha la supera)
       const barWidth = Math.min(Math.max((pct / maxEscala) * 100, 4), 100);
       elBrechaBar.style.width = `${barWidth}%`;
+    }
+
+    // Actualizar Velocímetro Semicircular SVG (longitud arco = 169.65)
+    const gaugeFill = document.getElementById("spread-gauge-fill");
+    if (gaugeFill) {
+      const arcLen = 169.65;
+      const ratio = Math.min(Math.max(pct / maxEscala, 0.04), 1);
+      gaugeFill.style.strokeDashoffset = String((arcLen * (1 - ratio)).toFixed(2));
+    }
+    const elGaugePct = document.getElementById("val-brecha-gauge-pct");
+    if (elGaugePct) {
+      elGaugePct.textContent = `${formatearNumero(Math.abs(pct))}%`;
+    }
+    const elBrechaLevel = document.getElementById("val-brecha-level");
+    if (elBrechaLevel) {
+      if (pct >= 12) elBrechaLevel.textContent = "Brecha Alta";
+      else if (pct >= 6) elBrechaLevel.textContent = "Brecha Media";
+      else elBrechaLevel.textContent = "Brecha Baja";
     }
 
     const fmtTick = (val) => `${String(val).replace(".", ",")}%`;
@@ -601,18 +625,31 @@ function updateUI(fechaMostrar) {
     if (cardBrecha) cardBrecha.style.display = "none";
   }
 
-  // Actualizar fecha mostrada en la barra unificada (DD/MM/YYYY) y etiquetas de tarjetas BCV (DD/MM)
+  // Actualizar fecha mostrada en la barra (ej. "15 Dic 2026") y etiquetas BCV (DD/MM + Mín/Máx 7D)
   const elSelectedDate = document.getElementById("selected-date-display");
   if (elSelectedDate) {
-    elSelectedDate.textContent = formatearFechaBarras(fechaMostrar);
+    elSelectedDate.textContent = formatearFechaCortaMes(fechaMostrar);
   }
 
   const partesFecha = String(fechaMostrar || "").split("-");
   const cortaDM = partesFecha.length === 3 ? `${partesFecha[2]}/${partesFecha[1]}` : "";
   const elDescDolar = document.getElementById("desc-dolar");
   const elDescEuro = document.getElementById("desc-euro");
-  if (elDescDolar) elDescDolar.textContent = cortaDM ? `BCV ${cortaDM}` : "Tasa oficial BCV";
+  if (elDescDolar) elDescDolar.textContent = cortaDM ? `Última fijación BCV • ${cortaDM}` : "Última fijación BCV";
   if (elDescEuro) elDescEuro.textContent = cortaDM ? `BCV ${cortaDM}` : "Tasa oficial BCV";
+
+  const elHeroMinMax = document.getElementById("hero-min-max");
+  if (elHeroMinMax) {
+    const ult7 = Object.keys(historialCompleto)
+      .filter((f) => f <= (fechaMostrar || "9999-12-31"))
+      .sort((a, b) => a.localeCompare(b))
+      .slice(-7)
+      .map((f) => Number(historialCompleto[f]?.USD || historialCompleto[f]?.USD_BCV || 0))
+      .filter((v) => v > 0);
+    if (ult7.length > 0) {
+      elHeroMinMax.textContent = `Mín: ${formatearNumero(Math.min(...ult7))} | Máx: ${formatearNumero(Math.max(...ult7))}`;
+    }
+  }
 
   // Actualizar indicador de última actualización respetando el modo offline
   actualizarEstadoOfflineUI();
@@ -627,6 +664,11 @@ function updateUI(fechaMostrar) {
 
   // Actualizar mini-sparklines de los últimos 7 días en Dólar, Euro y USDT
   dibujarMiniSparklines(fechaMostrar);
+
+  // Sincronizar vistas secundarias (Comparador, Alertas, Perfil y Gráfico completo)
+  if (typeof window.__syncVistasV47 === "function") {
+    window.__syncVistasV47();
+  }
 
   const inputVes = document.getElementById("input-ves");
   if (inputVes && inputVes.value) {
@@ -755,8 +797,25 @@ function formatearFechaBarras(fechaStr) {
   return fechaStr;
 }
 
+function formatearFechaCortaMes(fechaStr) {
+  if (!fechaStr) return "-- --- ----";
+  const meses = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+  const partes = String(fechaStr).split("-");
+  if (partes.length === 3) {
+    const mesIdx = parseInt(partes[1], 10) - 1;
+    const dia = parseInt(partes[2], 10);
+    if (mesIdx >= 0 && mesIdx < 12 && !isNaN(dia)) {
+      return `${dia} ${meses[mesIdx]} ${partes[0]}`;
+    }
+  }
+  return formatearFechaBarras(fechaStr);
+}
+
 function aplicarEstiloTendencia(elemento, valorActual, valorAnterior) {
   if (!elemento) return;
+  const esHeroPill = elemento.classList.contains("trend-pill-hero");
+  elemento.classList.remove("trend-down", "trend-flat");
+
   if (!valorAnterior || Number(valorAnterior) === 0 || !valorActual || Number(valorActual) === 0) {
     elemento.textContent = "--";
     elemento.style.color = "";
@@ -770,6 +829,7 @@ function aplicarEstiloTendencia(elemento, valorActual, valorAnterior) {
   if (Math.abs(diferencia) < 0.0001) {
     elemento.innerHTML = `<span>Sin cambios</span>`;
     elemento.style.color = "var(--text-dim)";
+    if (esHeroPill) elemento.classList.add("trend-flat");
     return;
   }
 
@@ -778,9 +838,15 @@ function aplicarEstiloTendencia(elemento, valorActual, valorAnterior) {
   const signo = esAumento ? "+" : (esBaja ? "-" : "");
   const difAbs = formatearNumero(Math.abs(diferencia));
   const porcAbs = formatearNumero(Math.abs(porcentaje));
-  const flecha = esAumento ? "↗ " : "↘ ";
 
-  elemento.textContent = `${flecha}${signo}${difAbs} (${signo}${porcAbs}%)`;
+  if (esHeroPill) {
+    const tri = esAumento ? " ▲" : " ▼";
+    elemento.textContent = `${signo}${difAbs} (${signo}${porcAbs}%)${tri}`;
+    if (esBaja) elemento.classList.add("trend-down");
+  } else {
+    const flecha = esAumento ? "↗ " : "↘ ";
+    elemento.textContent = `${flecha}${signo}${difAbs} (${signo}${porcAbs}%)`;
+  }
   elemento.style.color = esAumento ? "var(--color-trend-up)" : "var(--color-trend-down)";
 }
 
@@ -2169,7 +2235,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v46"
+  appVersion: "v47"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -2748,4 +2814,463 @@ function configurarPanelPrivadoDispositivos() {
   if (btnLogout) {
     btnLogout.addEventListener("click", cerrarModalAdmin);
   }
+}
+
+
+/* =====================================================================
+   NAVEGACIÓN Y VISTAS FUNCIONALES v47
+   (Inicio, Gráficos Interactivos, Comparador, Alertas, Perfil y Quick Chips)
+   ===================================================================== */
+function configurarNavegacionV47() {
+  const views = {
+    inicio: document.getElementById("view-inicio"),
+    graficos: document.getElementById("view-graficos"),
+    comparador: document.getElementById("view-comparador"),
+    alertas: document.getElementById("view-alertas"),
+    perfil: document.getElementById("view-perfil")
+  };
+
+  let activeTab = "inicio";
+  let fullSeries = "card-dolar";
+  let fullRange = 7;
+  let fullChartPoints = [];
+
+  function activarPestana(tabName) {
+    if (!views[tabName]) tabName = "inicio";
+    activeTab = tabName;
+
+    Object.entries(views).forEach(([k, el]) => {
+      if (el) el.style.display = k === tabName ? "flex" : "none";
+    });
+
+    document.querySelectorAll(".top-pill[data-tab]").forEach((btn) => {
+      const isAct = btn.getAttribute("data-tab") === tabName;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", String(isAct));
+    });
+
+    document.querySelectorAll(".bottom-nav-item[data-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+    });
+
+    if (tabName === "graficos") {
+      requestAnimationFrame(renderizarGraficoCompleto);
+    } else if (tabName === "comparador") {
+      actualizarComparador();
+    } else if (tabName === "alertas") {
+      renderizarAlertas();
+    } else if (tabName === "perfil") {
+      actualizarPerfil();
+    } else if (tabName === "inicio") {
+      requestAnimationFrame(() => dibujarMiniSparklines(fechaActualActiva || fechaHoyPorDefecto));
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.querySelectorAll("[data-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-tab");
+      if (target) activarPestana(target);
+    });
+  });
+
+  document.querySelectorAll("[data-nav-target]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-nav-target");
+      if (target) activarPestana(target);
+    });
+  });
+
+  // 1. Chips de montos rápidos en la Calculadora Multidivisa ($10, $50, $100, Bs. 500, Bs. 1.000)
+  document.querySelectorAll(".btn-quick-amt[data-quick-curr]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const curr = btn.getAttribute("data-quick-curr");
+      const val = Number(btn.getAttribute("data-quick-val") || "0");
+      const inputEl = curr === "ves" ? document.getElementById("input-ves") : document.getElementById("input-usd");
+      if (!inputEl || !val) return;
+      inputEl.value = formatearNumero(val);
+      inputEl.dispatchEvent(new Event("input"));
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
+    });
+  });
+
+  // 2. Vista de Gráficos Completos (7D / 30D / 90D / Todo + Touch Scrubbing)
+  const fullSeriesCfg = {
+    "card-dolar": { titulo: "Evolución Dólar BCV", color: "#38bdf8", sufijo: "Bs.", getVal: (d) => Number(d?.USD || d?.USD_BCV || 0) },
+    "card-euro": { titulo: "Evolución Euro BCV", color: "#818cf8", sufijo: "Bs.", getVal: (d) => Number(d?.EUR || d?.EUR_BCV || 0) },
+    "card-binance": { titulo: "Evolución USDT Binance", color: "#2dd4bf", sufijo: "Bs.", getVal: (d) => Number(d?.USDT || d?.USDT_BINANCE || 0) },
+    "card-brecha": {
+      titulo: "Evolución Brecha Cambiaria",
+      color: "#fbbf24",
+      sufijo: "%",
+      getVal: (d) => {
+        const u = Number(d?.USD || d?.USD_BCV || 0);
+        const t = Number(d?.USDT || d?.USDT_BINANCE || 0);
+        return u > 0 && t > 0 ? ((t - u) / u) * 100 : 0;
+      }
+    }
+  };
+
+  function renderizarGraficoCompleto(scrubIdx = -1) {
+    const canvas = document.getElementById("full-chart-canvas");
+    if (!canvas) return;
+    const cfg = fullSeriesCfg[fullSeries] || fullSeriesCfg["card-dolar"];
+    const elTitle = document.getElementById("full-chart-title");
+    const elDelta = document.getElementById("full-chart-delta");
+    if (elTitle) elTitle.textContent = cfg.titulo;
+
+    const limite = fechaActualActiva || fechaHoyPorDefecto || "9999-12-31";
+    const fechas = Object.keys(historialCompleto)
+      .filter((f) => f <= limite)
+      .sort((a, b) => a.localeCompare(b))
+      .slice(-fullRange);
+
+    const puntos = fechas
+      .map((f) => ({ fecha: f, valor: cfg.getVal(historialCompleto[f]) }))
+      .filter((p) => p.valor > 0);
+    fullChartPoints = puntos;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth || 340;
+    const h = canvas.clientHeight || 210;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    if (puntos.length < 2) return;
+
+    const vals = puntos.map((p) => p.valor);
+    const minV = Math.min(...vals);
+    const maxV = Math.max(...vals);
+    const avgV = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const fmtVal = (v) => cfg.sufijo === "%" ? `${formatearNumero(v)}%` : `Bs. ${formatearNumero(v)}`;
+
+    const setStat = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+    setStat("full-stat-min", fmtVal(minV));
+    setStat("full-stat-avg", fmtVal(avgV));
+    setStat("full-stat-max", fmtVal(maxV));
+
+    const diffPeriodo = vals[vals.length - 1] - vals[0];
+    const pctPeriodo = vals[0] > 0 ? (diffPeriodo / vals[0]) * 100 : 0;
+    if (elDelta) {
+      const s = diffPeriodo >= 0 ? "+" : "-";
+      elDelta.textContent = `${s}${formatearNumero(Math.abs(pctPeriodo))}%`;
+      elDelta.style.color = diffPeriodo >= 0 ? "#4ade80" : "#f87171";
+    }
+
+    const padL = 12, padR = 12, padT = 20, padB = 26;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    const span = (maxV - minV) || 1;
+    const esClaro = document.documentElement.getAttribute("data-theme") === "light";
+
+    // Líneas guía horizontales
+    ctx.strokeStyle = esClaro ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.12)";
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 3; g++) {
+      const gy = padT + (g / 3) * ph;
+      ctx.beginPath();
+      ctx.moveTo(padL, gy);
+      ctx.lineTo(w - padR, gy);
+      ctx.stroke();
+    }
+
+    const coords = puntos.map((p, idx) => ({
+      x: padL + (idx / (puntos.length - 1)) * pw,
+      y: padT + (1 - (p.valor - minV) / span) * ph,
+      ...p
+    }));
+
+    const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+    grad.addColorStop(0, `${cfg.color}44`);
+    grad.addColorStop(1, `${cfg.color}00`);
+    ctx.beginPath();
+    coords.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+    ctx.lineTo(coords[coords.length - 1].x, h - padB);
+    ctx.lineTo(coords[0].x, h - padB);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    coords.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+    ctx.strokeStyle = cfg.color;
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    // Etiquetas fecha inicio / centro / fin
+    ctx.font = "600 10px Outfit, sans-serif";
+    ctx.fillStyle = esClaro ? "#475569" : "#94a3b8";
+    const fmtD = (iso) => { const p = iso.split("-"); return p.length === 3 ? `${p[2]}/${p[1]}` : iso; };
+    ctx.textAlign = "left";
+    ctx.fillText(fmtD(puntos[0].fecha), padL, h - 6);
+    ctx.textAlign = "center";
+    ctx.fillText(fmtD(puntos[Math.floor(puntos.length / 2)].fecha), w / 2, h - 6);
+    ctx.textAlign = "right";
+    ctx.fillText(fmtD(puntos[puntos.length - 1].fecha), w - padR, h - 6);
+
+    // Punto activo (último o scrub táctil)
+    const activeIdx = (scrubIdx >= 0 && scrubIdx < coords.length) ? scrubIdx : coords.length - 1;
+    const pt = coords[activeIdx];
+    if (scrubIdx >= 0) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.beginPath();
+      ctx.moveTo(pt.x, padT);
+      ctx.lineTo(pt.x, h - padB);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = cfg.color;
+    ctx.stroke();
+
+    const tip = document.getElementById("full-chart-tooltip");
+    if (tip) {
+      if (scrubIdx >= 0) {
+        tip.style.display = "block";
+        tip.textContent = `${formatearFechaCortaMes(pt.fecha)} • ${fmtVal(pt.valor)}`;
+      } else {
+        tip.style.display = "none";
+      }
+    }
+  }
+
+  document.querySelectorAll(".series-chip[data-series]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      fullSeries = btn.getAttribute("data-series");
+      document.querySelectorAll(".series-chip").forEach((b) => b.classList.toggle("active", b === btn));
+      renderizarGraficoCompleto();
+    });
+  });
+
+  document.querySelectorAll(".range-chip[data-full-range]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      fullRange = Number(btn.getAttribute("data-full-range")) || 7;
+      document.querySelectorAll(".range-chip").forEach((b) => b.classList.toggle("active", b === btn));
+      renderizarGraficoCompleto();
+    });
+  });
+
+  const fullCanvas = document.getElementById("full-chart-canvas");
+  if (fullCanvas) {
+    const handleScrub = (clientX) => {
+      if (fullChartPoints.length < 2) return;
+      const rect = fullCanvas.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(1, (clientX - rect.left - 12) / Math.max(1, rect.width - 24)));
+      const idx = Math.round(rel * (fullChartPoints.length - 1));
+      renderizarGraficoCompleto(idx);
+    };
+    fullCanvas.addEventListener("pointermove", (e) => { if (e.buttons > 0 || e.pointerType === "touch") handleScrub(e.clientX); });
+    fullCanvas.addEventListener("pointerdown", (e) => handleScrub(e.clientX));
+    fullCanvas.addEventListener("pointerup", () => setTimeout(() => renderizarGraficoCompleto(-1), 1600));
+  }
+
+  // 3. Vista de Comparador BCV vs. Binance P2P
+  const compInput = document.getElementById("comp-usd-input");
+  function actualizarComparador() {
+    const monto = parsearNumero(compInput ? compInput.value : "100") || 0;
+    const bsBcv = monto * (rates.USD_BCV || 0);
+    const bsP2p = monto * (rates.USDT_BINANCE || 0);
+    const bsEur = monto * (rates.EUR_BCV || 0);
+    const diffBs = bsP2p - bsBcv;
+    const diffUsd = rates.USD_BCV > 0 ? diffBs / rates.USD_BCV : 0;
+
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setT("comp-res-bcv", `Bs. ${formatearNumero(bsBcv)}`);
+    setT("comp-res-p2p", `Bs. ${formatearNumero(bsP2p)}`);
+    setT("comp-rate-bcv", `Tasa: Bs. ${formatearNumero(rates.USD_BCV)}`);
+    setT("comp-rate-p2p", `Tasa: Bs. ${formatearNumero(rates.USDT_BINANCE)}`);
+    const s = diffBs >= 0 ? "+" : "-";
+    setT("comp-diff-bs", `${s}Bs. ${formatearNumero(Math.abs(diffBs))}`);
+    setT("comp-diff-usd", `${s}$${formatearNumero(Math.abs(diffUsd))} USD`);
+    setT("comp-res-eur", `Bs. ${formatearNumero(bsEur)}`);
+  }
+
+  if (compInput) compInput.addEventListener("input", actualizarComparador);
+  document.querySelectorAll(".comp-quick[data-comp-val]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (compInput) {
+        compInput.value = btn.getAttribute("data-comp-val");
+        actualizarComparador();
+      }
+    });
+  });
+
+  const btnGoCalc = document.getElementById("btn-go-calc");
+  if (btnGoCalc) {
+    btnGoCalc.addEventListener("click", () => {
+      activarPestana("inicio");
+      setTimeout(() => {
+        const calc = document.getElementById("calculator-section");
+        if (calc) calc.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 100);
+    });
+  }
+
+  // 4. Vista de Alertas de Tasa Objetivo (localStorage)
+  const LS_ALERTS = "tasavzla_price_alerts";
+  function leerAlertas() {
+    try { return JSON.parse(localStorage.getItem(LS_ALERTS) || "[]"); } catch (_) { return []; }
+  }
+  function guardarAlertas(arr) {
+    try { localStorage.setItem(LS_ALERTS, JSON.stringify(arr)); } catch (_) {}
+  }
+  function valorActualPorDivisa(curr) {
+    if (curr === "USD") return rates.USD_BCV || 0;
+    if (curr === "EUR") return rates.EUR_BCV || 0;
+    if (curr === "USDT") return rates.USDT_BINANCE || 0;
+    if (curr === "SPREAD" && rates.USD_BCV > 0 && rates.USDT_BINANCE > 0) {
+      return ((rates.USDT_BINANCE - rates.USD_BCV) / rates.USD_BCV) * 100;
+    }
+    return 0;
+  }
+
+  function renderizarAlertas() {
+    const lista = leerAlertas();
+    const cont = document.getElementById("alerts-list");
+    let hayDisparada = false;
+
+    const labels = { USD: "Dólar BCV", EUR: "Euro BCV", USDT: "USDT Binance", SPREAD: "Brecha %" };
+    if (cont) cont.textContent = "";
+
+    if (lista.length === 0 && cont) {
+      const empty = document.createElement("div");
+      empty.className = "admin-web-note";
+      empty.textContent = "Aún no tienes alertas creadas. Crea una arriba para recibir avisos visuales cuando cambie la tasa.";
+      cont.appendChild(empty);
+    }
+
+    lista.forEach((al, idx) => {
+      const actual = valorActualPorDivisa(al.currency);
+      const disparada = actual > 0 && (al.condition === "gte" ? actual >= al.target : actual <= al.target);
+      if (disparada) hayDisparada = true;
+
+      if (!cont) return;
+      const card = document.createElement("div");
+      card.className = "alert-item" + (disparada ? " triggered" : "");
+
+      const info = document.createElement("div");
+      info.className = "alert-item-info";
+      const title = document.createElement("strong");
+      const condTxt = al.condition === "gte" ? "≥" : "≤";
+      const valFmt = al.currency === "SPREAD" ? `${formatearNumero(al.target)}%` : `Bs. ${formatearNumero(al.target)}`;
+      title.textContent = `${labels[al.currency] || al.currency} ${condTxt} ${valFmt}`;
+
+      const sub = document.createElement("span");
+      const actFmt = al.currency === "SPREAD" ? `${formatearNumero(actual)}%` : `Bs. ${formatearNumero(actual)}`;
+      sub.textContent = `Valor actual: ${actFmt}`;
+      info.appendChild(title);
+      info.appendChild(sub);
+
+      if (disparada) {
+        const badge = document.createElement("span");
+        badge.className = "alert-status-pill";
+        badge.textContent = "¡Meta alcanzada!";
+        info.appendChild(badge);
+      }
+
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "btn-alert-del";
+      btnDel.setAttribute("aria-label", "Eliminar alerta");
+      btnDel.innerHTML = `<i class="fa-solid fa-trash-can"></i>`;
+      btnDel.addEventListener("click", () => {
+        const nueva = leerAlertas().filter((_, i) => i !== idx);
+        guardarAlertas(nueva);
+        renderizarAlertas();
+        mostrarToast("Alerta eliminada");
+      });
+
+      card.appendChild(info);
+      card.appendChild(btnDel);
+      cont.appendChild(card);
+    });
+
+    const dotTop = document.getElementById("alerts-bell-dot");
+    const dotBot = document.getElementById("bottom-alerts-dot");
+    if (dotTop) dotTop.style.display = hayDisparada ? "block" : "none";
+    if (dotBot) dotBot.style.display = hayDisparada ? "block" : "none";
+  }
+
+  const alertForm = document.getElementById("alert-form");
+  if (alertForm) {
+    alertForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const currency = document.getElementById("alert-currency")?.value || "USD";
+      const condition = document.getElementById("alert-condition")?.value || "gte";
+      const targetInput = document.getElementById("alert-target");
+      const target = parsearNumero(targetInput ? targetInput.value : "");
+      if (!target || target <= 0) {
+        mostrarToast("Ingresa un valor objetivo válido");
+        return;
+      }
+      const lista = leerAlertas();
+      lista.unshift({ currency, condition, target, createdAt: Date.now() });
+      guardarAlertas(lista.slice(0, 15));
+      if (targetInput) targetInput.value = "";
+      renderizarAlertas();
+      mostrarToast("Alerta guardada correctamente");
+    });
+  }
+
+  // 5. Vista de Perfil (Tema, Compartir, Instalar e Info)
+  function actualizarPerfil() {
+    const esClaro = document.documentElement.getAttribute("data-theme") === "light";
+    const desc = document.getElementById("profile-theme-desc");
+    if (desc) desc.textContent = esClaro ? "Modo claro activo" : "Modo oscuro activo";
+    const histInfo = document.getElementById("profile-history-info");
+    const totalDias = Object.keys(historialCompleto || {}).length;
+    if (histInfo && totalDias > 0) {
+      histInfo.textContent = `${totalDias} días sincronizados para uso sin conexión`;
+    }
+  }
+
+  const btnSharePerfil = document.getElementById("btn-share-perfil");
+  if (btnSharePerfil) {
+    btnSharePerfil.addEventListener("click", () => {
+      const btnShare = document.getElementById("btn-share");
+      if (btnShare) btnShare.click();
+    });
+  }
+
+  const btnInstallPerfil = document.getElementById("btn-install-perfil");
+  if (btnInstallPerfil) {
+    btnInstallPerfil.addEventListener("click", () => {
+      const btnInst = document.getElementById("btn-install");
+      const iosModal = document.getElementById("ios-install-modal");
+      if (btnInst && btnInst.style.display !== "none") {
+        btnInst.click();
+      } else if (iosModal) {
+        iosModal.classList.add("active");
+        iosModal.setAttribute("aria-hidden", "false");
+      }
+    });
+  }
+
+  const btnTheme = document.getElementById("btn-theme");
+  if (btnTheme) {
+    btnTheme.addEventListener("click", () => setTimeout(actualizarPerfil, 50));
+  }
+
+  // Exponer hook de sincronización para updateUI()
+  window.__syncVistasV47 = () => {
+    actualizarComparador();
+    renderizarAlertas();
+    actualizarPerfil();
+    if (activeTab === "graficos") renderizarGraficoCompleto();
+  };
+
+  renderizarAlertas();
+  actualizarPerfil();
 }
