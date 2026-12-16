@@ -1446,3 +1446,25 @@ El usuario solicitó tres ajustes visuales en la pantalla principal:
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): limpiar barra superior, boton Actualizar, quitar Alertas y unificar pildoras de variacion v52`.
+
+
+---
+
+## 62. Estabilización de Altura de la Calculadora Multidivisa al Actualizar (`v53`) (16/12/2026)
+
+### Requerimiento del Usuario
+El usuario reportó que al pulsar el botón **Actualizar** en su teléfono, el módulo de la **Calculadora Multidivisa** tendía a expandirse verticalmente.
+
+### Diagnóstico / Causa Raíz
+1. `.app-container` usaba `min-height: 100dvh` (altura dinámica del viewport que cambia en móviles al interactuar) y `.calculator-header` heredaba `margin-bottom: clamp(6px, 0.9dvh, 9px)`.
+2. Las filas `#view-inicio .calc-row` usaban `flex: 1` sin límite superior junto con `height: 100%` en hijos de grid (`.calc-curr-pill` y `.calc-input-box`), provocando recálculo expansivo de altura durante reflows al actualizar tasas o girar el icono.
+
+### Solución Implementada
+1. **Altura estable y acotada en la Calculadora (`styles.css`)**:
+   - Cambiado `.app-container` a `min-height: 100svh` (viewport estable inmune a saltos en móviles) y fijado `.calculator-header { margin-bottom: 0 !important; }`.
+   - Aislado el layout de `#view-inicio .calculator-card` (`contain: layout`) y reemplazado `flex: 1` sin tope en `.calculator-rows` por una grilla fija `grid-template-rows: repeat(4, minmax(38px, 46px))` con `max-height: 46px` en `.calc-row`, `.calc-curr-pill` y `.calc-input-box`.
+2. **Versión de Cache PWA (`index.html`, `sw.js`, `app.js`)**:
+   - Incrementada a `tasavenezuela-cache-v53` (`?v=53`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `fix(ui): estabilizar altura de la calculadora al actualizar con 100svh y grid acotado v53`.

@@ -2540,7 +2540,7 @@ body {
 .app-container {
   max-width: 460px;
   width: 100%;
-  min-height: 100dvh;
+  min-height: 100svh;
   padding: max(4px, env(safe-area-inset-top)) 11px calc(62px + env(safe-area-inset-bottom));
   gap: 5px;
   justify-content: flex-start;
@@ -3284,7 +3284,8 @@ body {
 }
 
 #view-inicio .calculator-card {
-  flex: 1;
+  flex: 1 0 auto;
+  contain: layout;
 }
 
 [data-theme="light"] .calculator-card {
@@ -3296,6 +3297,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 0 !important;
 }
 
 .calculator-title-group {
@@ -3497,7 +3499,10 @@ body {
 
 #view-inicio .calculator-rows {
   flex: 1;
-  justify-content: space-between;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(38px, 46px));
+  align-content: space-between;
+  gap: 6px;
 }
 
 .calc-row {
@@ -3508,8 +3513,9 @@ body {
 }
 
 #view-inicio .calc-row {
-  flex: 1;
-  min-height: 36px;
+  height: 100%;
+  min-height: 38px;
+  max-height: 46px;
 }
 
 .calc-curr-pill {
@@ -3522,6 +3528,7 @@ body {
   border-radius: 9px;
   padding: 6px 8px;
   height: 100%;
+  max-height: 46px;
   margin: 0 !important;
   min-width: 0;
   overflow: hidden;
@@ -3557,6 +3564,7 @@ body {
   display: flex;
   align-items: center;
   height: 100%;
+  max-height: 46px;
   background: rgba(9, 14, 26, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 9px;
