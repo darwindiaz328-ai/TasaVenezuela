@@ -1508,3 +1508,20 @@ Tras confirmar que la calculadora quedó fija y sin solapamientos en `v54`, el u
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `fix(ui): ajuste fino de alturas fijas para eliminar scroll residual v55`.
+
+
+---
+
+## 65. Calibración Exacta de Proporciones Fijas para Cerrar la Separación Inferior (`v56`) (16/12/2026)
+
+### Requerimiento del Usuario
+El usuario compartió captura de `v55` mostrando un margen negro sobrante (~84px) entre el módulo de la Calculadora y la barra inferior `.bottom-nav`, solicitando cerrar esa separación sin introducir scroll ni expansión dinámica.
+
+### Solución Implementada
+1. **Distribución exacta en píxeles fijos (`styles.css`)**:
+   - Repartidos `+69px` fijos (sin `flex: 1` ni `space-between`) entre `gap` globales (`7–8px`), paddings de las tarjetas (`Dólar BCV`, `Euro/USDT`, `Brecha`, `Calculadora`), operadores (`31px`) y las 4 filas fijas de la Calculadora (`40px`, `gap: 7px`), dejando ~15px limpios sobre `.bottom-nav`, sin scroll y 100% inmune a expansión al pulsar **Actualizar**.
+2. **Versión de Cache PWA (`index.html`, `sw.js`, `app.js`)**:
+   - Incrementada a `tasavenezuela-cache-v56` (`?v=56`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión y auditoría CSS local aprobada con mensaje `fix(ui): calibrar proporciones fijas para cerrar espacio inferior sin scroll ni expansion v56`.

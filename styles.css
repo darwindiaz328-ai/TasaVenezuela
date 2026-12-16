@@ -2529,8 +2529,8 @@ body {
 
 body {
   background: radial-gradient(circle at 18% 0%, rgba(29, 78, 216, 0.14) 0%, transparent 45%),
-              radial-gradient(circle at 86% 24%, rgba(245, 158, 11, 0.08) 0%, transparent 42%),
-              var(--bg-primary);
+    radial-gradient(circle at 86% 24%, rgba(245, 158, 11, 0.08) 0%, transparent 42%),
+    var(--bg-primary);
 }
 
 [data-theme="light"] body {
@@ -2541,15 +2541,15 @@ body {
   max-width: 460px;
   width: 100%;
   min-height: 100svh;
-  padding: max(4px, env(safe-area-inset-top, 0px)) 11px calc(58px + env(safe-area-inset-bottom, 0px)) !important;
-  gap: 5px !important;
+  padding: max(5px, env(safe-area-inset-top, 0px)) 11px calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 8px !important;
   justify-content: flex-start !important;
 }
 
 .app-main {
   display: flex;
   flex-direction: column;
-  gap: 5px !important;
+  gap: 7px !important;
   flex: none !important;
 }
 
@@ -2770,7 +2770,7 @@ body {
 .tab-view {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   flex: none !important;
 }
 
@@ -2781,7 +2781,7 @@ body {
 .rates-grid {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   flex: none !important;
 }
 
@@ -2798,7 +2798,7 @@ body {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
-.rate-card > * {
+.rate-card>* {
   position: relative;
   z-index: 2;
 }
@@ -2829,8 +2829,8 @@ body {
   background: linear-gradient(132deg, rgba(16, 36, 74, 0.94) 0%, rgba(18, 29, 52, 0.92) 54%, rgba(62, 52, 26, 0.85) 100%) !important;
   border: 1px solid rgba(147, 197, 253, 0.28) !important;
   border-radius: 15px !important;
-  padding: 8px 12px 7px !important;
-  gap: 4px !important;
+  padding: 11px 13px 10px !important;
+  gap: 6px !important;
 }
 
 #card-dolar.hero-bcv-card .card-header {
@@ -2998,8 +2998,8 @@ body {
 }
 
 .duo-card {
-  padding: 7px 9px 6px !important;
-  gap: 2px !important;
+  padding: 10px 10px 9px !important;
+  gap: 4px !important;
   border-radius: 15px !important;
   cursor: pointer;
 }
@@ -3097,8 +3097,8 @@ body {
   background: linear-gradient(132deg, rgba(44, 34, 21, 0.94) 0%, rgba(25, 23, 33, 0.96) 52%, rgba(56, 41, 20, 0.9) 100%) !important;
   border: 1px solid rgba(245, 158, 11, 0.34) !important;
   border-radius: 15px !important;
-  padding: 7px 11px 7px !important;
-  gap: 5px !important;
+  padding: 10px 12px 10px !important;
+  gap: 7px !important;
   cursor: pointer;
 }
 
@@ -3277,11 +3277,11 @@ body {
   background: rgba(15, 23, 42, 0.88) !important;
   border: 1px solid rgba(148, 163, 184, 0.18) !important;
   border-radius: 15px !important;
-  padding: 9px 12px !important;
+  padding: 11px 13px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-start !important;
-  gap: 6px !important;
+  gap: 8px !important;
   flex: none !important;
   height: auto !important;
 }
@@ -3385,12 +3385,12 @@ body {
 
 .calc-quick-bar .btn-calc-op {
   width: 100%;
-  height: 28px;
+  height: 31px;
   border-radius: 8px;
   background: rgba(30, 41, 59, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.22);
   color: var(--text-main);
-  font-size: 0.94rem;
+  font-size: 0.95rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -3398,10 +3398,10 @@ body {
   cursor: pointer;
   position: relative;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-              background 0.2s ease,
-              border-color 0.2s ease,
-              color 0.2s ease,
-              box-shadow 0.2s ease;
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -3429,7 +3429,7 @@ body {
 
 .calc-quick-bar .btn-calc-op.op-selected.op-pressed {
   animation: calcOpPop 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-             calcOpGlowPulse 1.6s ease-in-out 0.32s infinite;
+    calcOpGlowPulse 1.6s ease-in-out 0.32s infinite;
 }
 
 .calc-quick-bar .btn-calc-eq {
@@ -3456,22 +3456,28 @@ body {
     transform: scale(1);
     box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
   }
+
   35% {
     transform: scale(0.82);
   }
+
   70% {
     transform: scale(1.16);
     box-shadow: 0 0 0 6px rgba(56, 189, 248, 0);
   }
+
   100% {
     transform: scale(1);
   }
 }
 
 @keyframes calcOpGlowPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28), 0 0 10px rgba(56, 189, 248, 0.5);
   }
+
   50% {
     box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.48), 0 0 16px rgba(56, 189, 248, 0.85);
   }
@@ -3482,13 +3488,16 @@ body {
     transform: scale(1);
     box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75);
   }
+
   40% {
     transform: scale(0.84);
   }
+
   75% {
     transform: scale(1.16);
     box-shadow: 0 0 0 7px rgba(34, 197, 94, 0);
   }
+
   100% {
     transform: scale(1);
   }
@@ -3502,7 +3511,7 @@ body {
   flex-direction: column !important;
   justify-content: flex-start !important;
   align-content: flex-start !important;
-  gap: 5px !important;
+  gap: 7px !important;
   height: auto !important;
 }
 
@@ -3513,9 +3522,9 @@ body {
   grid-template-columns: minmax(112px, 0.92fr) 14px minmax(0, 1.25fr);
   align-items: center !important;
   gap: 5px;
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
 }
 
 .calc-curr-pill {
@@ -3526,8 +3535,8 @@ body {
   background: rgba(24, 34, 56, 0.82);
   border: 1px solid rgba(148, 163, 184, 0.16);
   border-radius: 9px;
-  padding: 0 8px;
-  height: 36px !important;
+  padding: 0 9px;
+  height: 40px !important;
   margin: 0 !important;
   min-width: 0;
   overflow: hidden;
@@ -3562,11 +3571,11 @@ body {
 .calc-input-box {
   display: flex;
   align-items: center;
-  height: 36px !important;
+  height: 40px !important;
   background: rgba(9, 14, 26, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 9px;
-  padding: 0 6px 0 9px;
+  padding: 0 6px 0 10px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -4064,7 +4073,7 @@ body {
 /* Barra de Navegación Inferior Flotante */
 .bottom-nav {
   position: fixed;
-  bottom: max(4px, env(safe-area-inset-bottom));
+  bottom: max(4px, env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   width: min(calc(100% - 18px), 440px);
