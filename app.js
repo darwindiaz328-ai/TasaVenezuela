@@ -120,6 +120,11 @@ document.addEventListener("DOMContentLoaded", () => {
     btnRefresh.addEventListener("click", () => {
       const icon = btnRefresh.querySelector(".refresh-icon");
       if (icon) icon.classList.add("spin");
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistration().then((reg) => {
+          if (reg) reg.update().catch(() => {});
+        }).catch(() => {});
+      }
       cargarDatosYArrancar().then(() => {
         if (!isOfflineMode) {
           mostrarToast("Tasas actualizadas correctamente");
@@ -2262,7 +2267,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v53"
+  appVersion: "v54"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

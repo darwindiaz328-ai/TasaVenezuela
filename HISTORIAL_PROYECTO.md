@@ -1468,3 +1468,26 @@ El usuario reportó que al pulsar el botón **Actualizar** en su teléfono, el m
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `fix(ui): estabilizar altura de la calculadora al actualizar con 100svh y grid acotado v53`.
+
+
+---
+
+## 63. Corrección Definitiva de Altura Fija en Calculadora (Sin Huecos ni Solapamiento) (`v54`) (16/12/2026)
+
+### Requerimiento del Usuario
+El usuario compartió una captura de `v53` mostrando huecos excesivos entre las filas (`VES`, `USD`, `EUR`, `USDT`) y la fila `USDT` parcialmente tapada por la barra inferior `.bottom-nav`.
+
+### Diagnóstico / Causa Raíz
+`flex: 1` y `align-content: space-between` / `justify-content: space-between` en `.calculator-card` y `.calculator-rows` repartían espacio sobrante entre las 4 filas en lugar de mantenerlas juntas con un alto fijo, empujando `USDT` hacia la barra inferior.
+
+### Solución Implementada
+1. **Alturas fijas y deterministas en la Calculadora (`styles.css`)**:
+   - Retirados por completo `flex: 1` y `space-between` de `.app-main`, `#view-inicio`, `.calculator-section`, `.calculator-card`, `.calculator-rows` y `.calc-row`.
+   - Fijada cada fila de divisa (`VES`, `USD`, `EUR`, `USDT`) a `42px` exactos con `gap: 8px` y `padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px))` en `.app-container` para que `USDT` quede siempre 100% visible arriba de `.bottom-nav` y la tarjeta jamás se expanda al pulsar **Actualizar**.
+2. **Actualización de Service Worker al pulsar `Actualizar` (`app.js`)**:
+   - `#btn-refresh` ahora también invoca `reg.update()` para aplicar nuevas versiones PWA sin tener que reiniciar la app manualmente.
+3. **Versión de Cache PWA (`index.html`, `sw.js`, `app.js`)**:
+   - Incrementada a `tasavenezuela-cache-v54` (`?v=54`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `fix(ui): altura fija de 42px en calculadora sin huecos ni solapamiento con barra inferior v54`.
