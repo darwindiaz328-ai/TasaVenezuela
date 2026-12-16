@@ -315,7 +315,7 @@ function actualizarEstadoOfflineUI() {
       const hora = (lastReceivedUpdateInfo && lastReceivedUpdateInfo.horaTexto)
         ? lastReceivedUpdateInfo.horaTexto
         : formatearHoraCorta(new Date());
-      elLastUpdate.textContent = `En vivo • ${hora}`;
+      elLastUpdate.textContent = `Actualizar • ${hora}`;
     }
   }
 }
@@ -2262,7 +2262,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v51"
+  appVersion: "v52"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -2853,7 +2853,6 @@ function configurarNavegacionV47() {
     inicio: document.getElementById("view-inicio"),
     graficos: document.getElementById("view-graficos"),
     comparador: document.getElementById("view-comparador"),
-    alertas: document.getElementById("view-alertas"),
     perfil: document.getElementById("view-perfil")
   };
 
@@ -2884,8 +2883,6 @@ function configurarNavegacionV47() {
       requestAnimationFrame(renderizarGraficoCompleto);
     } else if (tabName === "comparador") {
       actualizarComparador();
-    } else if (tabName === "alertas") {
-      renderizarAlertas();
     } else if (tabName === "perfil") {
       actualizarPerfil();
     } else if (tabName === "inicio") {
@@ -3132,113 +3129,7 @@ function configurarNavegacionV47() {
     });
   }
 
-  // 4. Vista de Alertas de Tasa Objetivo (localStorage)
-  const LS_ALERTS = "tasavzla_price_alerts";
-  function leerAlertas() {
-    try { return JSON.parse(localStorage.getItem(LS_ALERTS) || "[]"); } catch (_) { return []; }
-  }
-  function guardarAlertas(arr) {
-    try { localStorage.setItem(LS_ALERTS, JSON.stringify(arr)); } catch (_) {}
-  }
-  function valorActualPorDivisa(curr) {
-    if (curr === "USD") return rates.USD_BCV || 0;
-    if (curr === "EUR") return rates.EUR_BCV || 0;
-    if (curr === "USDT") return rates.USDT_BINANCE || 0;
-    if (curr === "SPREAD" && rates.USD_BCV > 0 && rates.USDT_BINANCE > 0) {
-      return ((rates.USDT_BINANCE - rates.USD_BCV) / rates.USD_BCV) * 100;
-    }
-    return 0;
-  }
-
-  function renderizarAlertas() {
-    const lista = leerAlertas();
-    const cont = document.getElementById("alerts-list");
-    let hayDisparada = false;
-
-    const labels = { USD: "Dólar BCV", EUR: "Euro BCV", USDT: "USDT Binance", SPREAD: "Brecha %" };
-    if (cont) cont.textContent = "";
-
-    if (lista.length === 0 && cont) {
-      const empty = document.createElement("div");
-      empty.className = "admin-web-note";
-      empty.textContent = "Aún no tienes alertas creadas. Crea una arriba para recibir avisos visuales cuando cambie la tasa.";
-      cont.appendChild(empty);
-    }
-
-    lista.forEach((al, idx) => {
-      const actual = valorActualPorDivisa(al.currency);
-      const disparada = actual > 0 && (al.condition === "gte" ? actual >= al.target : actual <= al.target);
-      if (disparada) hayDisparada = true;
-
-      if (!cont) return;
-      const card = document.createElement("div");
-      card.className = "alert-item" + (disparada ? " triggered" : "");
-
-      const info = document.createElement("div");
-      info.className = "alert-item-info";
-      const title = document.createElement("strong");
-      const condTxt = al.condition === "gte" ? "≥" : "≤";
-      const valFmt = al.currency === "SPREAD" ? `${formatearNumero(al.target)}%` : `Bs. ${formatearNumero(al.target)}`;
-      title.textContent = `${labels[al.currency] || al.currency} ${condTxt} ${valFmt}`;
-
-      const sub = document.createElement("span");
-      const actFmt = al.currency === "SPREAD" ? `${formatearNumero(actual)}%` : `Bs. ${formatearNumero(actual)}`;
-      sub.textContent = `Valor actual: ${actFmt}`;
-      info.appendChild(title);
-      info.appendChild(sub);
-
-      if (disparada) {
-        const badge = document.createElement("span");
-        badge.className = "alert-status-pill";
-        badge.textContent = "¡Meta alcanzada!";
-        info.appendChild(badge);
-      }
-
-      const btnDel = document.createElement("button");
-      btnDel.type = "button";
-      btnDel.className = "btn-alert-del";
-      btnDel.setAttribute("aria-label", "Eliminar alerta");
-      btnDel.innerHTML = `<i class="fa-solid fa-trash-can"></i>`;
-      btnDel.addEventListener("click", () => {
-        const nueva = leerAlertas().filter((_, i) => i !== idx);
-        guardarAlertas(nueva);
-        renderizarAlertas();
-        mostrarToast("Alerta eliminada");
-      });
-
-      card.appendChild(info);
-      card.appendChild(btnDel);
-      cont.appendChild(card);
-    });
-
-    const dotTop = document.getElementById("alerts-bell-dot");
-    const dotBot = document.getElementById("bottom-alerts-dot");
-    if (dotTop) dotTop.style.display = hayDisparada ? "block" : "none";
-    if (dotBot) dotBot.style.display = hayDisparada ? "block" : "none";
-  }
-
-  const alertForm = document.getElementById("alert-form");
-  if (alertForm) {
-    alertForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const currency = document.getElementById("alert-currency")?.value || "USD";
-      const condition = document.getElementById("alert-condition")?.value || "gte";
-      const targetInput = document.getElementById("alert-target");
-      const target = parsearNumero(targetInput ? targetInput.value : "");
-      if (!target || target <= 0) {
-        mostrarToast("Ingresa un valor objetivo válido");
-        return;
-      }
-      const lista = leerAlertas();
-      lista.unshift({ currency, condition, target, createdAt: Date.now() });
-      guardarAlertas(lista.slice(0, 15));
-      if (targetInput) targetInput.value = "";
-      renderizarAlertas();
-      mostrarToast("Alerta guardada correctamente");
-    });
-  }
-
-  // 5. Vista de Perfil (Tema, Compartir, Instalar e Info)
+  // 4. Vista de Perfil (Tema, Compartir, Instalar e Info)
   function actualizarPerfil() {
     const esClaro = document.documentElement.getAttribute("data-theme") === "light";
     const desc = document.getElementById("profile-theme-desc");
@@ -3280,11 +3171,9 @@ function configurarNavegacionV47() {
   // Exponer hook de sincronización para updateUI()
   window.__syncVistasV47 = () => {
     actualizarComparador();
-    renderizarAlertas();
     actualizarPerfil();
     if (activeTab === "graficos") renderizarGraficoCompleto();
   };
 
-  renderizarAlertas();
   actualizarPerfil();
 }

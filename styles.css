@@ -2667,18 +2667,47 @@ body {
   color: var(--text-dim);
 }
 
-.live-refresh-pill {
+.live-refresh-pill,
+.btn-refresh-action {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
+  background: rgba(20, 29, 49, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  border-radius: 9px;
+  color: #e2e8f0;
   font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  padding: 3px 2px;
+  padding: 4px 10px;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-refresh-action:hover {
+  background: rgba(30, 44, 74, 0.95);
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.btn-refresh-action:active {
+  transform: scale(0.95);
+}
+
+.btn-refresh-action .refresh-icon {
+  color: #38bdf8;
+  font-size: 0.78rem;
+}
+
+[data-theme="light"] .live-refresh-pill,
+[data-theme="light"] .btn-refresh-action {
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.28);
+  color: #0f172a;
+}
+
+[data-theme="light"] .btn-refresh-action .refresh-icon {
+  color: #2563eb;
 }
 
 .live-dot {
@@ -3049,8 +3078,18 @@ body {
 }
 
 .duo-card .trend-badge {
-  font-size: 0.75rem !important;
+  font-size: 0.69rem !important;
   font-weight: 700;
+}
+
+.duo-card .trend-pill-hero {
+  margin-top: 2px;
+  padding: 2px 7px;
+  font-size: 0.68rem !important;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Tarjeta Brecha Cambiaria con Velocímetro Semicircular */
@@ -4030,7 +4069,7 @@ body {
   border-radius: 20px;
   padding: 3px 6px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
   z-index: 900;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);

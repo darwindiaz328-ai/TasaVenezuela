@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
-  <link rel="stylesheet" href="styles.css?v=51">
+  <link rel="stylesheet" href="styles.css?v=52">
   <!-- Google Fonts (Carga asíncrona no bloqueante para arranque instantáneo) -->
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
@@ -97,10 +97,6 @@
           <button type="button" id="btn-share" class="btn-icon-ghost" title="Compartir resumen del día" aria-label="Compartir resumen de tasas">
             <i class="fa-solid fa-share-nodes"></i>
           </button>
-          <button type="button" id="btn-alerts-bell" class="btn-icon-ghost btn-bell-wrap" data-nav-target="alertas" title="Alertas de tasas" aria-label="Ver alertas de tasas">
-            <i class="fa-regular fa-bell"></i>
-            <span id="alerts-bell-dot" class="bell-alert-dot" style="display: none;"></span>
-          </button>
           <button type="button" id="btn-profile-top" class="btn-icon-ghost" data-nav-target="perfil" title="Perfil y ajustes" aria-label="Abrir perfil y ajustes">
             <i class="fa-regular fa-circle-user"></i>
           </button>
@@ -130,7 +126,7 @@
         </button>
       </section>
 
-      <!-- Barra de Fecha y Estado En Vivo -->
+      <!-- Barra de Fecha y Botón Actualizar -->
       <section class="unified-toolbar-section">
         <div class="live-status-bar">
           <div class="date-pill-control" id="date-control-trigger" title="Consultar fechas anteriores">
@@ -139,21 +135,13 @@
             <i class="fa-solid fa-chevron-down toolbar-chevron"></i>
             <input type="date" id="input-fecha" class="input-date-overlay" aria-label="Consultar fechas anteriores">
           </div>
-          <button type="button" id="btn-refresh" class="live-refresh-pill" title="Actualizar tasas">
-            <span class="live-dot" id="live-status-dot"></span>
-            <span id="last-update-display">En vivo • --:--</span>
+          <button type="button" id="btn-refresh" class="live-refresh-pill btn-refresh-action" title="Actualizar tasas">
+            <i class="fa-solid fa-arrows-rotate refresh-icon"></i>
+            <span id="last-update-display">Actualizar</span>
           </button>
         </div>
         <div id="historical-notice" class="historical-notice" style="display: none;"></div>
       </section>
-
-      <!-- Fila de 4 Píldoras Superiores -->
-      <nav class="top-nav-pills" role="tablist" aria-label="Secciones principales">
-        <button type="button" class="top-pill active" data-tab="inicio" role="tab" aria-selected="true">Mis Tasas</button>
-        <button type="button" class="top-pill" data-tab="graficos" role="tab" aria-selected="false">Gráficos</button>
-        <button type="button" class="top-pill" data-tab="comparador" role="tab" aria-selected="false">Comparador</button>
-        <button type="button" class="top-pill" data-tab="alertas" role="tab" aria-selected="false">Alertas</button>
-      </nav>
 
       <!-- ==================== VISTA 1: INICIO (MIS TASAS) ==================== -->
       <div id="view-inicio" class="tab-view active">
@@ -196,12 +184,6 @@
                   </svg>
                 </span>
                 <h2>Dólar Oficial BCV</h2>
-                <span class="verified-bcv-badge" title="Tasa oficial del Banco Central de Venezuela" aria-label="Verificado BCV">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-                    <path d="M12 2L14.8 4.1L18.2 3.8L19.4 7L22 9.2L21.1 12.5L22 15.8L19.4 18L18.2 21.2L14.8 20.9L12 23L9.2 20.9L5.8 21.2L4.6 18L2 15.8L2.9 12.5L2 9.2L4.6 7L5.8 3.8L9.2 4.1L12 2Z" fill="#3B82F6"/>
-                    <path d="M8.5 12.3L10.8 14.6L15.8 9.6" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </span>
               </div>
               <div class="card-header-actions">
                 <button type="button" class="btn-copy-rate btn-copy-corner" data-copy-rate="usd" aria-label="Copiar tasa Dólar Oficial BCV" title="Copiar tasa">
@@ -279,7 +261,7 @@
                 <canvas class="mini-sparkline duo-sparkline" id="spark-euro" width="150" height="30" aria-label="Mini gráfico últimos 7 días Euro"></canvas>
               </div>
               <div class="card-footer duo-card-footer">
-                <span class="trend-badge" id="trend-euro">--</span>
+                <span class="trend-badge trend-pill-hero" id="trend-euro">--</span>
               </div>
             </div>
 
@@ -315,7 +297,7 @@
                 <canvas class="mini-sparkline duo-sparkline" id="spark-binance" width="150" height="30" aria-label="Mini gráfico últimos 7 días USDT"></canvas>
               </div>
               <div class="card-footer duo-card-footer">
-                <span class="trend-badge" id="trend-binance">--</span>
+                <span class="trend-badge trend-pill-hero" id="trend-binance">--</span>
               </div>
             </div>
           </div>
@@ -623,42 +605,7 @@
         </section>
       </div>
 
-      <!-- ==================== VISTA 4: ALERTAS DE TASA ==================== -->
-      <div id="view-alertas" class="tab-view" style="display: none;">
-        <section class="panel-card">
-          <div class="panel-head">
-            <div>
-              <h2>Alertas de Tasa Objetivo</h2>
-              <p>Te avisamos al instante en pantalla cuando la tasa alcance tu meta</p>
-            </div>
-          </div>
-
-          <form id="alert-form" class="alert-form">
-            <div class="alert-form-row">
-              <select id="alert-currency" class="alert-select" aria-label="Divisa">
-                <option value="USD">Dólar BCV (Bs.)</option>
-                <option value="EUR">Euro BCV (Bs.)</option>
-                <option value="USDT">USDT Binance (Bs.)</option>
-                <option value="SPREAD">Brecha Cambiaria (%)</option>
-              </select>
-              <select id="alert-condition" class="alert-select" aria-label="Condición">
-                <option value="gte">Sube a (≥)</option>
-                <option value="lte">Baja a (≤)</option>
-              </select>
-            </div>
-            <div class="alert-form-row">
-              <input type="text" id="alert-target" class="alert-input" inputmode="decimal" placeholder="Ej: 950,00" required>
-              <button type="submit" class="btn-alert-add">
-                <i class="fa-solid fa-plus"></i> Crear
-              </button>
-            </div>
-          </form>
-
-          <div id="alerts-list" class="alerts-list"></div>
-        </section>
-      </div>
-
-      <!-- ==================== VISTA 5: PERFIL Y AJUSTES ==================== -->
+      <!-- ==================== VISTA 4: PERFIL Y AJUSTES ==================== -->
       <div id="view-perfil" class="tab-view" style="display: none;">
         <section class="panel-card">
           <div class="panel-head">
@@ -710,7 +657,7 @@
                   <span id="profile-history-info">Sincronizado para uso sin conexión</span>
                 </div>
               </div>
-              <span class="profile-version-pill">v51</span>
+              <span class="profile-version-pill">v52</span>
             </div>
           </div>
         </section>
@@ -718,7 +665,7 @@
     </main>
   </div>
 
-  <!-- Barra de Navegación Inferior Flotante (5 Pestañas) -->
+  <!-- Barra de Navegación Inferior Flotante (4 Pestañas) -->
   <nav class="bottom-nav" aria-label="Navegación inferior">
     <button type="button" class="bottom-nav-item active" data-tab="inicio">
       <i class="fa-solid fa-house"></i>
@@ -731,13 +678,6 @@
     <button type="button" class="bottom-nav-item" data-tab="comparador">
       <i class="fa-solid fa-right-left"></i>
       <span>Conversor</span>
-    </button>
-    <button type="button" class="bottom-nav-item" data-tab="alertas">
-      <span class="bottom-bell-wrap">
-        <i class="fa-regular fa-bell"></i>
-        <span id="bottom-alerts-dot" class="bell-alert-dot" style="display: none;"></span>
-      </span>
-      <span>Alertas</span>
     </button>
     <button type="button" class="bottom-nav-item" data-tab="perfil">
       <i class="fa-regular fa-user"></i>
@@ -902,6 +842,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=51" defer></script>
+  <script src="app.js?v=52" defer></script>
 </body>
 </html>

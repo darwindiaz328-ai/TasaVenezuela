@@ -1422,3 +1422,27 @@ Tras revisar `v50` en su teléfono (ya sin scroll), el usuario solicitó estirar
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): estirar modulo calculadora hasta barra inferior sin espacio negro v51`.
+
+
+---
+
+## 61. Limpieza de Barra Superior, Botón de Actualizar y Retiro de Insignia Azul BCV (`v52`) (16/12/2026)
+
+### Requerimiento del Usuario
+El usuario solicitó tres ajustes visuales en la pantalla principal:
+1. Eliminar los módulos superiores (`Mis Tasas`, `Gráficos`, `Comparador`, `Alertas`).
+2. Quitar la palabra `"En vivo"` y colocar un botón visible de **Actualizar**.
+3. Quitar la palomita azul de verificación junto al título **Dólar Oficial BCV**.
+
+### Solución Implementada
+1. **Cabecera y barra de herramientas (`index.html`, `styles.css`, `app.js`)**:
+   - Eliminada la barra `<nav class="top-nav-pills">` dejando la navegación centralizada en la barra inferior flotante.
+   - Reemplazado el indicador `"En vivo"` por el botón píldora interactivo `#btn-refresh` (`.btn-refresh-action`) con icono giratorio `.refresh-icon` (`fa-arrows-rotate`) y etiqueta `"Actualizar • HH:MM"`.
+   - Retirada la insignia `.verified-bcv-badge` (palomita azul) del módulo **Dólar Oficial BCV**.
+   - Eliminado por completo el módulo de **Alertas** (campanita del header `#btn-alerts-bell`, vista `#view-alertas`, pestaña inferior y su lógica en `app.js`), ajustando `.bottom-nav` a 4 pestañas simétricas (`Inicio`, `Gráficos`, `Conversor`, `Perfil`).
+   - Unificado el diseño de píldora de variación (`.trend-pill-hero`: fondo/borde verde, rojo o gris + formato `±Bs (±%) ▲/▼`) en las tres tasas principales (**Dólar Oficial BCV**, **Euro Oficial** y **USDT Binance**).
+2. **Versión de Cache PWA (`index.html`, `sw.js`, `app.js`)**:
+   - Incrementada a `tasavenezuela-cache-v52` (`?v=52`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): limpiar barra superior, boton Actualizar, quitar Alertas y unificar pildoras de variacion v52`.
