@@ -1491,3 +1491,20 @@ El usuario compartió una captura de `v53` mostrando huecos excesivos entre las 
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `fix(ui): altura fija de 42px en calculadora sin huecos ni solapamiento con barra inferior v54`.
+
+
+---
+
+## 64. Ajuste Fino Final para Eliminar el Pequeño Scroll Residual (`v55`) (16/12/2026)
+
+### Requerimiento del Usuario
+Tras confirmar que la calculadora quedó fija y sin solapamientos en `v54`, el usuario pidió eliminar el pequeño scroll vertical residual.
+
+### Solución Implementada
+1. **Ajuste milimétrico de alturas (`styles.css`)**:
+   - Reducido `padding-bottom` de `.app-container` a `calc(58px + env(safe-area-inset-bottom, 0px))`, `gap` globales a `5–6px`, padding de `.calculator-card` a `9px 12px`, operadores a `28px` y filas fijas de la calculadora de `42px` a `36px` (`gap: 5px`), ahorrando ~75px totales para eliminar el scroll residual manteniendo la estabilidad total.
+2. **Versión de Cache PWA (`index.html`, `sw.js`, `app.js`)**:
+   - Incrementada a `tasavenezuela-cache-v55` (`?v=55`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `fix(ui): ajuste fino de alturas fijas para eliminar scroll residual v55`.

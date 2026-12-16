@@ -2541,15 +2541,15 @@ body {
   max-width: 460px;
   width: 100%;
   min-height: 100svh;
-  padding: max(6px, env(safe-area-inset-top, 0px)) 11px calc(74px + env(safe-area-inset-bottom, 0px)) !important;
-  gap: 7px !important;
+  padding: max(4px, env(safe-area-inset-top, 0px)) 11px calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 5px !important;
   justify-content: flex-start !important;
 }
 
 .app-main {
   display: flex;
   flex-direction: column;
-  gap: 7px !important;
+  gap: 5px !important;
   flex: none !important;
 }
 
@@ -2770,7 +2770,7 @@ body {
 .tab-view {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   flex: none !important;
 }
 
@@ -2781,7 +2781,7 @@ body {
 .rates-grid {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   flex: none !important;
 }
 
@@ -3277,11 +3277,11 @@ body {
   background: rgba(15, 23, 42, 0.88) !important;
   border: 1px solid rgba(148, 163, 184, 0.18) !important;
   border-radius: 15px !important;
-  padding: 12px 13px !important;
+  padding: 9px 12px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-start !important;
-  gap: 9px !important;
+  gap: 6px !important;
   flex: none !important;
   height: auto !important;
 }
@@ -3385,12 +3385,12 @@ body {
 
 .calc-quick-bar .btn-calc-op {
   width: 100%;
-  height: 32px;
+  height: 28px;
   border-radius: 8px;
   background: rgba(30, 41, 59, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.22);
   color: var(--text-main);
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -3502,7 +3502,7 @@ body {
   flex-direction: column !important;
   justify-content: flex-start !important;
   align-content: flex-start !important;
-  gap: 8px !important;
+  gap: 5px !important;
   height: auto !important;
 }
 
@@ -3513,9 +3513,9 @@ body {
   grid-template-columns: minmax(112px, 0.92fr) 14px minmax(0, 1.25fr);
   align-items: center !important;
   gap: 5px;
-  height: 42px !important;
-  min-height: 42px !important;
-  max-height: 42px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
 }
 
 .calc-curr-pill {
@@ -3526,8 +3526,8 @@ body {
   background: rgba(24, 34, 56, 0.82);
   border: 1px solid rgba(148, 163, 184, 0.16);
   border-radius: 9px;
-  padding: 0 9px;
-  height: 42px !important;
+  padding: 0 8px;
+  height: 36px !important;
   margin: 0 !important;
   min-width: 0;
   overflow: hidden;
@@ -3562,11 +3562,11 @@ body {
 .calc-input-box {
   display: flex;
   align-items: center;
-  height: 42px !important;
+  height: 36px !important;
   background: rgba(9, 14, 26, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 9px;
-  padding: 0 6px 0 10px;
+  padding: 0 6px 0 9px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
