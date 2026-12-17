@@ -2541,15 +2541,15 @@ body {
   max-width: 460px;
   width: 100%;
   min-height: 100svh;
-  padding: max(5px, env(safe-area-inset-top, 0px)) 11px calc(58px + env(safe-area-inset-bottom, 0px)) !important;
-  gap: 8px !important;
+  padding: max(10px, env(safe-area-inset-top, 0px)) 12px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 10px !important;
   justify-content: flex-start !important;
 }
 
 .app-main {
   display: flex;
   flex-direction: column;
-  gap: 7px !important;
+  gap: 9px !important;
   flex: none !important;
 }
 
@@ -2609,6 +2609,14 @@ body {
 .btn-icon-ghost:active {
   background: rgba(148, 163, 184, 0.12);
   color: var(--text-main);
+}
+
+.btn-theme-header .theme-icon.fa-sun {
+  color: #fbbf24;
+}
+
+.btn-theme-header .theme-icon.fa-moon {
+  color: #1e293b;
 }
 
 .bell-alert-dot {
@@ -2770,7 +2778,7 @@ body {
 .tab-view {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   flex: none !important;
 }
 
@@ -2781,7 +2789,7 @@ body {
 .rates-grid {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   flex: none !important;
 }
 
@@ -2828,9 +2836,9 @@ body {
   min-height: auto !important;
   background: linear-gradient(132deg, rgba(16, 36, 74, 0.94) 0%, rgba(18, 29, 52, 0.92) 54%, rgba(62, 52, 26, 0.85) 100%) !important;
   border: 1px solid rgba(147, 197, 253, 0.28) !important;
-  border-radius: 15px !important;
-  padding: 11px 13px 10px !important;
-  gap: 6px !important;
+  border-radius: 16px !important;
+  padding: 13px 14px 12px !important;
+  gap: 7px !important;
 }
 
 #card-dolar.hero-bcv-card .card-header {
@@ -2948,9 +2956,9 @@ body {
 #card-dolar.hero-bcv-card .hero-sparkline,
 .hero-sparkline {
   width: 100% !important;
-  max-width: 144px;
+  max-width: 148px;
   justify-self: end;
-  height: 38px !important;
+  height: 44px !important;
   display: block;
 }
 
@@ -2998,9 +3006,9 @@ body {
 }
 
 .duo-card {
-  padding: 10px 10px 9px !important;
-  gap: 4px !important;
-  border-radius: 15px !important;
+  padding: 12px 11px 10px !important;
+  gap: 5px !important;
+  border-radius: 16px !important;
   cursor: pointer;
 }
 
@@ -3067,8 +3075,8 @@ body {
 
 .duo-sparkline {
   width: 100% !important;
-  height: 18px !important;
-  margin: 1px 0;
+  height: 22px !important;
+  margin: 2px 0;
   display: block;
 }
 
@@ -3096,9 +3104,9 @@ body {
 .spread-card {
   background: linear-gradient(132deg, rgba(44, 34, 21, 0.94) 0%, rgba(25, 23, 33, 0.96) 52%, rgba(56, 41, 20, 0.9) 100%) !important;
   border: 1px solid rgba(245, 158, 11, 0.34) !important;
-  border-radius: 15px !important;
-  padding: 10px 12px 10px !important;
-  gap: 7px !important;
+  border-radius: 16px !important;
+  padding: 12px 13px 12px !important;
+  gap: 8px !important;
   cursor: pointer;
 }
 
@@ -3276,12 +3284,12 @@ body {
 .calculator-card {
   background: rgba(15, 23, 42, 0.88) !important;
   border: 1px solid rgba(148, 163, 184, 0.18) !important;
-  border-radius: 15px !important;
-  padding: 11px 13px !important;
+  border-radius: 16px !important;
+  padding: 12px 13px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-start !important;
-  gap: 8px !important;
+  gap: 9px !important;
   flex: none !important;
   height: auto !important;
 }
@@ -3385,12 +3393,12 @@ body {
 
 .calc-quick-bar .btn-calc-op {
   width: 100%;
-  height: 31px;
+  height: 34px;
   border-radius: 8px;
   background: rgba(30, 41, 59, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.22);
   color: var(--text-main);
-  font-size: 0.95rem;
+  font-size: 0.98rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -3511,7 +3519,7 @@ body {
   flex-direction: column !important;
   justify-content: flex-start !important;
   align-content: flex-start !important;
-  gap: 7px !important;
+  gap: 8px !important;
   height: auto !important;
 }
 
@@ -3522,9 +3530,9 @@ body {
   grid-template-columns: minmax(112px, 0.92fr) 14px minmax(0, 1.25fr);
   align-items: center !important;
   gap: 5px;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
 }
 
 .calc-curr-pill {
@@ -3536,7 +3544,7 @@ body {
   border: 1px solid rgba(148, 163, 184, 0.16);
   border-radius: 9px;
   padding: 0 9px;
-  height: 40px !important;
+  height: 42px !important;
   margin: 0 !important;
   min-width: 0;
   overflow: hidden;
@@ -3571,7 +3579,7 @@ body {
 .calc-input-box {
   display: flex;
   align-items: center;
-  height: 40px !important;
+  height: 42px !important;
   background: rgba(9, 14, 26, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 9px;

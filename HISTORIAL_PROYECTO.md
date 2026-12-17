@@ -1525,3 +1525,26 @@ El usuario compartió captura de `v55` mostrando un margen negro sobrante (~84px
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión y auditoría CSS local aprobada con mensaje `fix(ui): calibrar proporciones fijas para cerrar espacio inferior sin scroll ni expansion v56`.
+
+
+---
+
+## 66. Botón Día/Noche en Header, Retiro de Barra Inferior y Ajuste a Pantalla Completa (`v57`) (17/12/2026)
+
+### Requerimiento del Usuario
+El usuario solicitó:
+1. Quitar el icono de **Perfil** del encabezado superior y colocar en su lugar el botón de modo **día/noche** (sol/luna).
+2. Eliminar la barra inferior de módulos (`Inicio`, `Gráficos`, `Conversor`, `Perfil`).
+3. Ajustar la pantalla principal a esos cambios sin scroll ni espacios negros sobrantes.
+
+### Solución Implementada
+1. **Encabezado y navegación (`index.html`, `styles.css`)**:
+   - Reemplazado `#btn-profile-top` por `#btn-theme` (`.btn-theme-header`) con icono dinámico `.theme-icon` (sol dorado `fa-sun` en modo oscuro / luna `fa-moon` en modo claro), eliminando el ID duplicado de `#view-perfil`.
+   - Retirada la barra flotante `<nav class="bottom-nav">`; los gráficos históricos siguen accesibles mediante el modal al tocar cualquier tarjeta o el botón `"Gráfico →"`.
+2. **Distribución exacta en píxeles fijos (`styles.css`)**:
+   - Reducido `padding-bottom` de `.app-container` a `calc(10px + env(safe-area-inset-bottom, 0px))` y redistribuidos `+55px` fijos (sin `flex: 1`, `space-between` ni `dvh`) entre `gap` globales (`9–10px`), paddings/sparklines de tarjetas y filas de la Calculadora (`42px`), llenando la pantalla sin scroll, sin espacio negro y sin expansión al actualizar.
+3. **Versión de Cache PWA (`index.html`, `sw.js`, `app.js`)**:
+   - Incrementada a `tasavenezuela-cache-v57` (`?v=57`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): boton dia/noche en header, quitar barra inferior y ajustar pantalla completa v57`.

@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
-  <link rel="stylesheet" href="styles.css?v=56">
+  <link rel="stylesheet" href="styles.css?v=57">
   <!-- Google Fonts (Carga asíncrona no bloqueante para arranque instantáneo) -->
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
@@ -97,8 +97,8 @@
           <button type="button" id="btn-share" class="btn-icon-ghost" title="Compartir resumen del día" aria-label="Compartir resumen de tasas">
             <i class="fa-solid fa-share-nodes"></i>
           </button>
-          <button type="button" id="btn-profile-top" class="btn-icon-ghost" data-nav-target="perfil" title="Perfil y ajustes" aria-label="Abrir perfil y ajustes">
-            <i class="fa-regular fa-circle-user"></i>
+          <button type="button" id="btn-theme" class="btn-icon-ghost btn-theme-header" title="Cambiar a modo claro" aria-label="Cambiar a modo claro">
+            <i class="fa-solid fa-sun theme-icon"></i>
           </button>
         </div>
       </div>
@@ -624,7 +624,7 @@
                   <span id="profile-theme-desc">Modo oscuro activo</span>
                 </div>
               </div>
-              <button type="button" id="btn-theme" class="btn-profile-toggle" title="Cambiar tema">Cambiar</button>
+              <button type="button" class="btn-profile-toggle" title="Cambiar tema" disabled style="display:none;">Cambiar</button>
             </div>
 
             <div class="profile-item">
@@ -657,33 +657,13 @@
                   <span id="profile-history-info">Sincronizado para uso sin conexión</span>
                 </div>
               </div>
-              <span class="profile-version-pill">v56</span>
+              <span class="profile-version-pill">v57</span>
             </div>
           </div>
         </section>
       </div>
     </main>
   </div>
-
-  <!-- Barra de Navegación Inferior Flotante (4 Pestañas) -->
-  <nav class="bottom-nav" aria-label="Navegación inferior">
-    <button type="button" class="bottom-nav-item active" data-tab="inicio">
-      <i class="fa-solid fa-house"></i>
-      <span>Inicio</span>
-    </button>
-    <button type="button" class="bottom-nav-item" data-tab="graficos">
-      <i class="fa-solid fa-chart-line"></i>
-      <span>Gráficos</span>
-    </button>
-    <button type="button" class="bottom-nav-item" data-tab="comparador">
-      <i class="fa-solid fa-right-left"></i>
-      <span>Conversor</span>
-    </button>
-    <button type="button" class="bottom-nav-item" data-tab="perfil">
-      <i class="fa-regular fa-user"></i>
-      <span>Perfil</span>
-    </button>
-  </nav>
 
   <!-- Modal Guía para instalar en iOS / iPhone -->
   <div id="ios-install-modal" class="ios-modal" aria-hidden="true">
@@ -842,6 +822,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=56" defer></script>
+  <script src="app.js?v=57" defer></script>
 </body>
 </html>
