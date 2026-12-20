@@ -73,6 +73,7 @@ function guardarActualizacionExitosa(data) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  bloquearZoomApp();
   iniciarSplashScreen();
   cargarDatosYArrancar();
 
@@ -2267,7 +2268,7 @@ function dibujarRoundRect(ctx, x, y, width, height, radius) {
 const FB_DEVICE_CONFIG = {
   projectId: "tasa-venezuela-2026",
   pinSalt: "tasavzla-admin-v1:",
-  appVersion: "v57"
+  appVersion: "v58"
 };
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -3181,4 +3182,49 @@ function configurarNavegacionV47() {
   };
 
   actualizarPerfil();
+}
+
+
+// ============================================================
+// BLOQUEO INTEGRAL DE ZOOM (Pinch, Doble Toque y Teclado)
+// ============================================================
+function bloquearZoomApp() {
+  // 1. Bloquear gestos nativos de zoom en iOS Safari
+  ["gesturestart", "gesturechange", "gestureend"].forEach((evt) => {
+    document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+  });
+
+  // 2. Bloquear pellizco (pinch-to-zoom) con 2 o más dedos
+  document.addEventListener("touchmove", (e) => {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // 3. Bloquear doble toque rápido que dispara zoom en iOS/Android
+  let ultimoToque = 0;
+  document.addEventListener("touchend", (e) => {
+    const ahora = Date.now();
+    if (ahora - ultimoToque <= 300) {
+      const target = e.target;
+      const esInteractivo = target && target.closest && target.closest("button, input, select, textarea, a, .header-logo");
+      if (!esInteractivo) {
+        e.preventDefault();
+      }
+    }
+    ultimoToque = ahora;
+  }, { passive: false });
+
+  // 4. Bloquear zoom con Ctrl/Cmd + rueda o teclado (+/-)
+  document.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0", "_", "Add", "Subtract"].includes(e.key)) {
+      e.preventDefault();
+    }
+  });
 }

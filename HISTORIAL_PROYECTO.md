@@ -1548,3 +1548,24 @@ El usuario solicitó:
 
 ### Sincronización a GitHub
 - Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `feat(ui): boton dia/noche en header, quitar barra inferior y ajustar pantalla completa v57`.
+
+
+---
+
+## 67. Bloqueo Integral de Zoom en Dispositivos Móviles y Escritorio (`v58`) (20/12/2026)
+
+### Requerimiento del Usuario
+El usuario solicitó impedir que la aplicación permita agrandarse/hacer zoom si el usuario intenta pellizcar la pantalla o hacer doble toque, manteniendo siempre la escala fija (`1:1`).
+
+### Solución Implementada
+1. **Viewport bloqueado (`index.html`)**:
+   - Actualizado `<meta name="viewport">` con `maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover`.
+2. **Protección CSS anti-zoom (`styles.css`)**:
+   - Añadido `touch-action: pan-y;`, `-webkit-text-size-adjust: 100%;` y `text-size-adjust: 100%;` en `html` y `body`.
+3. **Bloqueo por eventos para iOS Safari / Android (`app.js`)**:
+   - Implementada `bloquearZoomApp()` al iniciar la app: bloquea `gesturestart/change/end`, pellizco multi-toque (`touchmove` con `touches.length > 1`), doble toque rápido (`touchend` ≤ 300ms sin afectar botones ni el acceso de 5 toques en el logo), y `Ctrl/Cmd` + rueda o teclado (`+`/`-`/`=`).
+4. **Versión de Cache PWA (`index.html`, `sw.js`, `app.js`)**:
+   - Incrementada a `tasavenezuela-cache-v58` (`?v=58`).
+
+### Sincronización a GitHub
+- Rama: `main` — Desplegado vía `upload_to_github.py` tras revisión local aprobada con mensaje `fix(ux): bloquear zoom en movil y escritorio (viewport, CSS y eventos) v58`.
